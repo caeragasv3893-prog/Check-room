@@ -388,7 +388,7 @@ func build_controls() -> void:
 	content.add_child(action_button("VOLTAR", show_page.bind("pause"), 32, 72))
 	create_details("TECLADO E RATO")
 	body.add_theme_constant_override("separation", 18)
-	for pair in [["Mover", "W A S D"], ["Olhar", "Rato"], ["Interagir", "E"], ["Saltar", "Espaço"], ["Correr", "Shift"], ["Agachar", "Ctrl / C"], ["Lanterna", "F"], ["Inventário", "\\"], ["Guardar objeto em exame", "F"], ["Pausa", "Esc"], ["Gráficos mínimos", "F8"]]:
+	for pair in [["Mover", "W A S D"], ["Olhar", "Rato"], ["Interagir / inspecionar", "E"], ["Examinar no inventário", "F"], ["Saltar", "Espaço"], ["Correr", "Shift"], ["Agachar", "Ctrl / C"], ["Lanterna", "F"], ["Inventário", "\\"], ["Guardar objeto em exame", "G"], ["Pausa", "Esc"], ["Gráficos mínimos", "F8"]]:
 		var row := HBoxContainer.new()
 		row.custom_minimum_size.y = 34
 		body.add_child(row)

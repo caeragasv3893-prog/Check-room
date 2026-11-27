@@ -101,7 +101,7 @@ func build_overlay(object: StaticBody3D, source: Node3D) -> void:
 	var back := preload("res://UI/clean_button.gd").new() as Button
 	back.set("menu_font", UIGlobal.FONTE)
 	back.set("font_size", 20)
-	back.text = "VOLTAR     E / ESC" if Inventory.contains(object) else "DEVOLVER     E / ESC"
+	back.text = "VOLTAR     F / ESC" if Inventory.contains(object) else "DEVOLVER     E / ESC"
 	back.add_theme_font_override("font",UIGlobal.FONTE)
 	back.add_theme_font_size_override("font_size",20)
 	back.custom_minimum_size = Vector2(220,48)
@@ -113,7 +113,7 @@ func build_overlay(object: StaticBody3D, source: Node3D) -> void:
 		var store := preload("res://UI/clean_button.gd").new() as Button
 		store.set("menu_font",UIGlobal.FONTE)
 		store.set("font_size",20)
-		store.text="GUARDAR     F"
+		store.text="GUARDAR     G"
 		store.custom_minimum_size=Vector2(220,48)
 		overlay.add_child(store)
 		store.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -161,9 +161,9 @@ func copy_visuals(node: Node, source: Node3D, model: Node3D) -> AABB:
 func _input(event: InputEvent) -> void:
 	if not active or closing:return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode in [KEY_E,KEY_ESCAPE]:
+		if event.physical_keycode == KEY_ESCAPE or event.physical_keycode == (KEY_F if Inventory.contains(target) else KEY_E):
 			get_viewport().set_input_as_handled();finish();return
-		if event.physical_keycode == KEY_F:
+		if event.physical_keycode == KEY_G:
 			get_viewport().set_input_as_handled()
 			Inventory.collect_inspected()
 			return

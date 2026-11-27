@@ -75,6 +75,6 @@ Para adicionar objetos: usa um `StaticBody3D` com `Interaction/inspectable.gd`, 
 ## Inventário
 
 A tecla **\** abre e fecha o painel do lado direito; **Esc** também fecha.
-Ao examinar um objeto, **F / Guardar** recolhe-o para um dos seis espaços. Seleciona o objeto no inventário e escolhe **Examinar** para o voltar a ver à frente do jogador. **E / Esc** regressa ao inventário. Os objetos guardados deixam de aparecer na mesa.
+Ao examinar um objeto, **G / Guardar** recolhe-o para um dos seis espaços. Seleciona o objeto no inventário e escolhe **Examinar** para o voltar a ver à frente do jogador. **F / Esc** regressa ao inventário. Os objetos guardados deixam de aparecer na mesa.
 
-O painel semitransparente desliza da direita e mostra só os objetos recolhidos, em linhas grandes. Os detalhes e a ação ficam fixos em baixo. Duplo clique ou Enter examina; as setas selecionam, Tab percorre as ações e Esc/\ fecha. Inclui sons e animações de hover. A jogabilidade fica pausada e o fundo conserva a vista da sala para manter o menu fluido. O inventário mantém-se durante a sessão da cena; ainda não existe gravação em disco.
+A grelha de seis espaços abre à direita, sem fundo ou escurecimento do cenário. Clica num objeto guardado para mostrar a informação e o botão Examinar. F ou o botão inicia o exame; as setas selecionam e Esc/\ fecha. No cenário, E interage com objetos e portas; F liga a lanterna. Guardar durante o exame usa G. O mundo continua a correr e a ser desenhado com o inventário aberto; só os comandos do jogador ficam suspensos enquanto o rato controla a grelha. O inventário mantém-se durante a sessão da cena; ainda não existe gravação em disco.

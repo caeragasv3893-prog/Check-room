@@ -21,6 +21,8 @@ var motion: Tween
 var panel_width := 460.0
 var empty_hint: Label
 var detail_motion: Tween
+var details_section: VBoxContainer
+var selection_hint: Label
 
 func _ready() -> void:
 	layer = 110
@@ -50,7 +52,7 @@ func collect_inspected() -> void:
 	items.append(object)
 	object.hide()
 	object.collision_layer = 0
-	selected = items.size()-1
+	selected = -1
 	object.tree_exiting.connect(remove_item.bind(object),CONNECT_ONE_SHOT)
 	open()
 
@@ -68,12 +70,14 @@ func _input(event: InputEvent) -> void:
 	var toggle: bool = event.physical_keycode == KEY_BACKSLASH or event.keycode == KEY_BACKSLASH or event.unicode == 92
 	if active:
 		if not opening and not closing and not items.is_empty():
-			if event.physical_keycode in [KEY_UP,KEY_DOWN]:
-				select_item(posmod(selected + (-1 if event.physical_keycode==KEY_UP else 1),items.size()))
+			if event.physical_keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]:
+				var step := -1 if event.physical_keycode in [KEY_UP,KEY_LEFT] else 1
+				if event.physical_keycode in [KEY_UP,KEY_DOWN]:step*=2
+				select_item(0 if selected<0 else posmod(selected+step,items.size()))
 				grid.get_child(selected).grab_focus()
 				get_viewport().set_input_as_handled()
 				return
-			if event.physical_keycode == KEY_ENTER and (get_viewport().gui_get_focus_owner()==null or get_viewport().gui_get_focus_owner().get_script()==SLOT):
+			if event.physical_keycode == KEY_F or (event.physical_keycode == KEY_ENTER and (get_viewport().gui_get_focus_owner()==null or get_viewport().gui_get_focus_owner().get_script()==SLOT)):
 				get_viewport().set_input_as_handled()
 				examine_selected()
 				return
@@ -96,18 +100,8 @@ func open() -> void:
 	closing = false
 	opening = true
 	open_generation += 1
-	var request := open_generation
-	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	# Draw one clean room frame after removing any inspection model and UI.
-	# Otherwise the captured inventory background would retain the held object.
-	if DisplayServer.get_name() == "headless":
-		await get_tree().process_frame
-	else:
-		await RenderingServer.frame_post_draw
-	if not active or not opening or request != open_generation:return
 	opening = false
-	GamePresentation.pause_rendering()
 	build_ui()
 	layout_panel()
 	panel.position.x = get_viewport().get_visible_rect().size.x
@@ -122,17 +116,8 @@ func build_ui() -> void:
 	overlay = Control.new()
 	add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dim := ColorRect.new()
-	dim.color = Color(0,0,0,0.12)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(dim)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel = Panel.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color=Color(0.082,0.090,0.098,0.68)
-	style.border_color=Color(1,1,1,0.12)
-	style.border_width_left=1
-	panel.add_theme_stylebox_override("panel",style)
+	panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	overlay.add_child(panel)
 	var header := label("INVENTÁRIO",30,true)
 	panel.add_child(header)
@@ -156,14 +141,16 @@ func build_ui() -> void:
 	body.add_theme_constant_override("separation",0)
 	scroll.add_child(body)
 	grid=GridContainer.new()
-	grid.columns=1
-	grid.add_theme_constant_override("v_separation",4)
+	grid.columns=2
+	grid.add_theme_constant_override("v_separation",12)
+	grid.add_theme_constant_override("h_separation",12)
 	body.add_child(grid)
 	empty_hint=label("Os objetos que guardares aparecem aqui.",16)
 	empty_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	empty_hint.modulate.a=0.6
 	body.add_child(empty_hint)
-	var details := VBoxContainer.new()
+	details_section=VBoxContainer.new()
+	var details := details_section
 	panel.add_child(details)
 	details.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	details.offset_left=32;details.offset_right=-32;details.offset_top=-232;details.offset_bottom=-28
@@ -181,8 +168,13 @@ func build_ui() -> void:
 	description.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	description.modulate.a=0.7
 	details.add_child(description)
-	examine_button=button("EXAMINAR    ↵",examine_selected,22)
+	examine_button=button("EXAMINAR    F",examine_selected,22)
 	details.add_child(examine_button)
+	selection_hint=label("Seleciona um objeto para ver os detalhes.",16)
+	panel.add_child(selection_hint)
+	selection_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	selection_hint.offset_left=32;selection_hint.offset_right=-32;selection_hint.offset_top=-96;selection_hint.offset_bottom=-32
+	selection_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	refresh()
 
 func refresh() -> void:
@@ -190,8 +182,7 @@ func refresh() -> void:
 	for child in grid.get_children():grid.remove_child(child);child.queue_free()
 	count_label.text = "%d / %d     OBJETOS GUARDADOS" % [items.size(),CAPACITY]
 	empty_hint.visible=items.is_empty()
-	if selected<0 and not items.is_empty():selected=0
-	for index in items.size():
+	for index in CAPACITY:
 		var slot := SLOT.new()
 		slot.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		if index<items.size():
@@ -203,13 +194,15 @@ func refresh() -> void:
 			slot.focus_entered.connect(select_item.bind(index))
 			slot.activated.connect(examine_selected)
 		grid.add_child(slot)
+	details_section.visible=selected>=0 and selected<items.size()
+	selection_hint.visible=not details_section.visible and not items.is_empty()
 	if selected>=0 and selected<items.size():
 		item_title.text=items[selected].nome
 		description.text=items[selected].descricao
 		examine_button.show()
 	else:
 		item_title.text="Ainda não tens objetos"
-		description.text="Examina um objeto com E e escolhe Guardar para o trazeres contigo."
+		description.text="Examina um objeto com F e escolhe Guardar para o trazeres contigo."
 		examine_button.hide()
 
 func select_item(index: int) -> void:
@@ -220,6 +213,8 @@ func select_item(index: int) -> void:
 	for i in grid.get_child_count():
 		grid.get_child(i).selected=i==selected
 		grid.get_child(i).queue_redraw()
+	details_section.show()
+	selection_hint.hide()
 	item_title.text=items[selected].nome
 	description.text=items[selected].descricao
 	examine_button.show()
@@ -262,8 +257,6 @@ func close_immediate() -> void:
 	if detail_motion:detail_motion.kill()
 	if is_instance_valid(overlay):remove_child(overlay);overlay.queue_free()
 	active=false;closing=false;opening=false
-	GamePresentation.resume_rendering()
-	get_tree().paused=false
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if get_window().has_focus() else Input.MOUSE_MODE_VISIBLE
 
 func layout_panel() -> void:
@@ -281,6 +274,9 @@ func label(text: String, size: int, heading: bool=false) -> Label:
 	result.add_theme_font_override("font",UIGlobal.FONTE if heading else UIGlobal.ui_font)
 	result.add_theme_font_size_override("font_size",size)
 	result.add_theme_color_override("font_color",Color("edece7"))
+	result.add_theme_color_override("font_shadow_color",Color(0,0,0,0.95))
+	result.add_theme_constant_override("shadow_outline_size",4)
+	result.add_theme_constant_override("shadow_offset_y",1)
 	result.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	return result
 
@@ -290,5 +286,10 @@ func button(text: String, action: Callable, size: int) -> Button:
 	result.set("font_size",size)
 	result.text=text
 	result.custom_minimum_size=Vector2(0,48)
+	result.ready.connect(func():
+		for text_node in result.find_children("*","Label",true,false):
+			text_node.add_theme_color_override("font_shadow_color",Color(0,0,0,0.8))
+			text_node.add_theme_constant_override("shadow_outline_size",3)
+	)
 	result.pressed.connect(action)
 	return result
