@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://mira.gd" id="mira"]
 
+[ext_resource type="Script" path="res://UI/game_hud.gd" id="status"]
+
 [node name="HUD" type="CanvasLayer"]
 
 [node name="Mira" type="Control" parent="."]
@@ -9,3 +11,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("mira")
+
+[node name="Estado" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("status")

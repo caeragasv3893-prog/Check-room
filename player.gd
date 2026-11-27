@@ -14,6 +14,15 @@ var animacao_lanterna: Tween
 var lanterna_ativa := false
 var rotacao_lanterna := Quaternion.IDENTITY
 
+@export_group("Stamina")
+@export_range(1.0,200.0,1.0) var stamina_max := 100.0
+@export_range(0.0,100.0,0.5) var consumo_stamina := 18.0
+@export_range(1.0,100.0,0.5) var recuperacao_stamina := 24.0
+@export_range(0.0,5.0,0.05) var atraso_recuperacao_stamina := 0.9
+var stamina := 100.0
+var stamina_espera := 0.0
+var stamina_esgotada := false
+
 @export_group("Lanterna")
 @export_range(0.0, 0.4, 0.01, "suffix:s") var atraso_lanterna := 0.10
 @export_range(0.0, 30.0, 1.0, "suffix:°") var limite_atraso_lanterna := 14.0
@@ -172,6 +181,7 @@ var rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	stamina=stamina_max
 	if jogador_local:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		add_to_group("local_player")
@@ -276,7 +286,7 @@ func _physics_process(delta: float) -> void:
 		agachado = quer_agachar
 		$CollisionShape3D.shape.height = 1.25 if agachado else forma_de_pe.height
 		$CollisionShape3D.position.y = -(forma_de_pe.height - 1.25) * 0.5 if agachado else 0.0
-	a_correr = controlo_ativo and Input.is_physical_key_pressed(KEY_SHIFT) and direcao.z < 0 and not agachado
+	a_correr = controlo_ativo and Input.is_physical_key_pressed(KEY_SHIFT) and direcao.z < 0 and not agachado and pode_correr()
 	var velocidade_alvo := velocidade_agachado if agachado else (velocidade_corrida if a_correr else velocidade)
 	direcao = (Basis(Vector3.UP, yaw_atual) * direcao).normalized()
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
@@ -299,6 +309,9 @@ func _physics_process(delta: float) -> void:
 
 	var velocidade_queda := maxf(-velocity.y, 0.0)
 	move_and_slide()
+	var movimento_real := get_real_velocity()
+	var corrida_real := a_correr and is_on_floor() and Vector2(movimento_real.x,movimento_real.z).length()>velocidade*0.9
+	atualizar_stamina(delta,corrida_real)
 	posicao_atual = global_position
 
 	if is_on_floor():
@@ -578,3 +591,21 @@ func alternar_lanterna() -> void:
 			if not lanterna_ativa:
 				lanterna.hide()
 		)
+
+func pode_correr() -> bool:
+	return stamina>0.0 and not stamina_esgotada
+
+func atualizar_stamina(delta: float, corrida_real: bool) -> void:
+	if not jogador_local:return
+	delta=maxf(delta,0.0)
+	if corrida_real and pode_correr():
+		stamina=maxf(0.0,stamina-consumo_stamina*delta)
+		stamina_espera=atraso_recuperacao_stamina
+		if stamina<=0.0:
+			stamina_esgotada=true
+			a_correr=false
+	else:
+		var recuperacao_delta:=maxf(0.0,delta-stamina_espera)
+		stamina_espera=maxf(0.0,stamina_espera-delta)
+		stamina=minf(stamina_max,stamina+recuperacao_stamina*recuperacao_delta)
+		if stamina_esgotada and stamina>=stamina_max*0.25:stamina_esgotada=false

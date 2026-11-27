@@ -78,3 +78,9 @@ A tecla **\** abre e fecha o painel do lado direito; **Esc** também fecha.
 Ao examinar um objeto, **G / Guardar** recolhe-o para um dos 16 espaços. Seleciona o objeto no inventário e escolhe **Examinar** para o voltar a ver à frente do jogador. **F / Esc** regressa ao inventário. Os objetos guardados deixam de aparecer na mesa.
 
 A grelha de 16 espaços (quatro colunas em janelas normais) abre à direita, sem fundo ou escurecimento do cenário. Clica num objeto guardado para mostrar a informação e o botão Examinar. F ou o botão inicia o exame; as setas selecionam e Esc/\ fecha. No cenário, E interage com objetos e portas; F liga a lanterna. Guardar durante o exame usa G. O mundo continua a correr e a ser desenhado com o inventário aberto; só os comandos do jogador ficam suspensos enquanto o rato controla a grelha. O inventário mantém-se durante a sessão da cena; ainda não existe gravação em disco. As barras de scroll do inventário e das definições ficam ocultas; a roda do rato continua funcional.
+
+## HUD e stamina
+
+Donut no canto inferior esquerdo com stamina de 0–100, estado de corrida/recuperação e indicação de agachado. À direita: estado real da lanterna e quantidade de objetos no inventário. A HUD oculta-se nos menus, inventário e inspeção; a crosshair conserva o seu desenho.
+
+Correr consome 18 unidades/s apenas quando há deslocação real no chão. Recupera 24/s após 0,9 s sem consumo. Ao esgotar, a corrida volta a estar disponível a partir de 25%. Andar, saltar, sensibilidade e câmara mantêm os valores anteriores. Os parâmetros estão no grupo Stamina do Player.
