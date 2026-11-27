@@ -3,6 +3,11 @@ extends Button
 @export var primary := false
 @export var font_size := 40
 @export var menu_font: Font
+@export var idle_color := Color("e8e7e3")
+@export var reveal_color := Color("eeede8")
+@export var reveal_text_color := Color("161615")
+@export var text_inset := 24.0
+@export var text_outline := false
 var progress := 0.0
 var hovered := false
 var keyboard_mode := false
@@ -27,18 +32,18 @@ func _ready() -> void:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		add_theme_color_override(state, Color.TRANSPARENT)
-	text_idle = make_label(Color("e8e7e3"))
+	text_idle = make_label(idle_color)
 	add_child(text_idle)
 	reveal = Control.new()
 	reveal.clip_contents = true
 	reveal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(reveal)
 	var face := ColorRect.new()
-	face.color = Color("eeede8")
+	face.color = reveal_color
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	reveal.add_child(face)
 	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	text_selected = make_label(Color("161615"))
+	text_selected = make_label(reveal_text_color)
 	reveal.add_child(text_selected)
 	resized.connect(layout_text)
 	mouse_entered.connect(func():
@@ -63,14 +68,17 @@ func make_label(color: Color) -> Label:
 	label.add_theme_font_override("font", menu_font)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	if text_outline:
+		label.add_theme_color_override("font_outline_color",Color(0,0,0,0.9))
+		label.add_theme_constant_override("outline_size",3)
 	return label
 
 func layout_text() -> void:
 	if not is_instance_valid(reveal):
 		return
 	for label in [text_idle, text_selected]:
-		label.position = Vector2(24, 0)
-		label.size = Vector2(maxf(size.x - 48, 0), size.y)
+		label.position = Vector2(text_inset, 0)
+		label.size = Vector2(maxf(size.x - text_inset * 2.0, 0), size.y)
 	reveal.size = Vector2(size.x * progress, size.y)
 	reveal.visible = progress > 0.001
 	text_idle.modulate.a = 1.0 if marked else 0.76
