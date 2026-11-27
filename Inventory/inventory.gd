@@ -287,12 +287,13 @@ func button(text: String, action: Callable, size: int) -> Button:
 	var result := preload("res://UI/clean_button.gd").new() as Button
 	result.set("menu_font",UIGlobal.FONTE)
 	result.set("font_size",size)
+	result.set("idle_color",Color("f5f4ef"))
+	result.set("reveal_color",Color(0.09,0.09,0.085,0.88))
+	result.set("reveal_text_color",Color("f5f4ef"))
+	result.set("text_outline",true)
+	result.set("text_inset",12.0 if size<=14 else 24.0)
+	result.set("marked",true)
 	result.text=text
 	result.custom_minimum_size=Vector2(0,48)
-	result.ready.connect(func():
-		for text_node in result.find_children("*","Label",true,false):
-			text_node.add_theme_color_override("font_shadow_color",Color(0,0,0,0.8))
-			text_node.add_theme_constant_override("shadow_outline_size",3)
-	)
 	result.pressed.connect(action)
 	return result
