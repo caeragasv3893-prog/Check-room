@@ -125,7 +125,7 @@ func build_ui() -> void:
 	count_label = label("",13)
 	panel.add_child(count_label)
 	count_label.position=Vector2(34,80)
-	count_label.modulate.a=0.55
+	count_label.modulate.a=1.0
 	var close_button := button("FECHAR  \\",close,14)
 	panel.add_child(close_button)
 	close_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -147,7 +147,9 @@ func build_ui() -> void:
 	body.add_child(grid)
 	empty_hint=label("Os objetos que guardares aparecem aqui.",16)
 	empty_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	empty_hint.modulate.a=0.6
+	empty_hint.modulate.a=1.0
+	empty_hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	body.add_theme_constant_override("separation",16)
 	body.add_child(empty_hint)
 	details_section=VBoxContainer.new()
 	var details := details_section
@@ -166,7 +168,7 @@ func build_ui() -> void:
 	description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	description.max_lines_visible=3
 	description.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	description.modulate.a=0.7
+	description.modulate.a=1.0
 	details.add_child(description)
 	examine_button=button("EXAMINAR    F",examine_selected,22)
 	details.add_child(examine_button)
@@ -202,7 +204,7 @@ func refresh() -> void:
 		examine_button.show()
 	else:
 		item_title.text="Ainda não tens objetos"
-		description.text="Examina um objeto com F e escolhe Guardar para o trazeres contigo."
+		description.text="Examina um objeto com E e guarda-o com G."
 		examine_button.hide()
 
 func select_item(index: int) -> void:
@@ -273,23 +275,46 @@ func label(text: String, size: int, heading: bool=false) -> Label:
 	result.text=text
 	result.add_theme_font_override("font",UIGlobal.FONTE if heading else UIGlobal.ui_font)
 	result.add_theme_font_size_override("font_size",size)
-	result.add_theme_color_override("font_color",Color("edece7"))
-	result.add_theme_color_override("font_shadow_color",Color(0,0,0,0.95))
-	result.add_theme_constant_override("shadow_outline_size",4)
+	result.add_theme_color_override("font_color",Color("f5f4ef"))
+	result.add_theme_color_override("font_outline_color",Color(0,0,0,0.95))
+	result.add_theme_constant_override("outline_size",3)
+	result.add_theme_color_override("font_shadow_color",Color(0,0,0,0.65))
 	result.add_theme_constant_override("shadow_offset_y",1)
 	result.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	return result
 
+# Inventory actions use their own visual states; the pause menu is unchanged.
 func button(text: String, action: Callable, size: int) -> Button:
-	var result := preload("res://UI/clean_button.gd").new() as Button
-	result.set("menu_font",UIGlobal.FONTE)
-	result.set("font_size",size)
-	result.text=text
-	result.custom_minimum_size=Vector2(0,48)
-	result.ready.connect(func():
-		for text_node in result.find_children("*","Label",true,false):
-			text_node.add_theme_color_override("font_shadow_color",Color(0,0,0,0.8))
-			text_node.add_theme_constant_override("shadow_outline_size",3)
-	)
+	var result := Button.new()
+	result.text = text
+	result.custom_minimum_size = Vector2(0,48)
+	result.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	result.add_theme_font_override("font",UIGlobal.FONTE)
+	result.add_theme_font_size_override("font_size",size)
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+		result.add_theme_color_override(state,Color("f5f4ef"))
+	result.add_theme_color_override("font_outline_color",Color(0,0,0,0.95))
+	result.add_theme_constant_override("outline_size",3)
+	result.add_theme_stylebox_override("normal",action_style(0.0,0.34))
+	result.add_theme_stylebox_override("hover",action_style(0.065,0.68))
+	result.add_theme_stylebox_override("pressed",action_style(0.12,0.88))
+	result.add_theme_stylebox_override("hover_pressed",action_style(0.12,0.88))
+	var focus := action_style(0.0,0.9)
+	focus.draw_center = false
+	result.add_theme_stylebox_override("focus",focus)
+	result.mouse_entered.connect(UIGlobal.play_ui_hover)
+	result.pressed.connect(UIGlobal.play_ui_click)
 	result.pressed.connect(action)
 	return result
+
+func action_style(fill_alpha: float, border_alpha: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(1,1,1,fill_alpha)
+	style.border_color = Color(0.95,0.95,0.92,border_alpha)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.shadow_color = Color(0,0,0,0.35)
+	style.shadow_size = 2
+	return style
