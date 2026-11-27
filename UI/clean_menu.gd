@@ -257,6 +257,7 @@ func build_pause() -> void:
 func create_details(title: String) -> void:
 	details_scroll = ScrollContainer.new()
 	details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	details_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	root.add_child(details_scroll)
 	var theme := Theme.new()
 	theme.default_font = UIGlobal.ui_font
