@@ -332,6 +332,43 @@ func build_category() -> void:
 			toggle("Ecrã inteiro", "fullscreen")
 			toggle("Sincronização vertical", "vsync")
 
+# Shared native slider styling for every settings category.
+# Native range input, step snapping, keyboard focus and drag signals are retained.
+func slider_thumb(color: Color, center_color: Color) -> ImageTexture:
+	var image := Image.create_empty(12,20,false,Image.FORMAT_RGBA8)
+	image.fill(Color.TRANSPARENT)
+	image.fill_rect(Rect2i(1,1,10,18),color)
+	image.fill_rect(Rect2i(5,5,2,10),center_color)
+	return ImageTexture.create_from_image(image)
+
+func make_slider(title: String, low: float, high: float, step: float, initial: float) -> HSlider:
+	var control := HSlider.new()
+	control.min_value = low
+	control.max_value = high
+	control.step = step
+	control.value = initial
+	control.accessibility_name = title
+	control.custom_minimum_size.y = 32
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	control.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	# The mouse wheel scrolls the settings page instead of changing a value.
+	control.scrollable = false
+
+	var track := box(Color(1,1,1,0.18))
+	track.content_margin_top = 2
+	track.content_margin_bottom = 2
+	var fill := box(Color("a9a8a4"))
+	var highlight := box(WHITE)
+	control.add_theme_stylebox_override("slider",track)
+	control.add_theme_stylebox_override("grabber_area",fill)
+	control.add_theme_stylebox_override("grabber_area_highlight",highlight)
+	control.add_theme_icon_override("grabber",slider_thumb(WHITE,Color("444440")))
+	control.add_theme_icon_override("grabber_highlight",slider_thumb(Color.WHITE,Color("161615")))
+	control.add_theme_icon_override("grabber_disabled",slider_thumb(Color("777773"),Color("363633")))
+	control.mouse_entered.connect(UIGlobal.play_ui_hover)
+	control.drag_started.connect(UIGlobal.play_ui_click)
+	return control
+
 func slider(title: String, key: String, low: float, high: float, step: float, suffix: String) -> void:
 	var group := VBoxContainer.new()
 	group.add_theme_constant_override("separation", 12)
@@ -343,22 +380,7 @@ func slider(title: String, key: String, low: float, high: float, step: float, su
 	labels.add_child(title_label)
 	var value := label_text("", 18, SECONDARY)
 	labels.add_child(value)
-	var slider_node := HSlider.new()
-	slider_node.min_value = low
-	slider_node.max_value = high
-	slider_node.step = step
-	slider_node.value = float(UIGlobal.settings[key])
-	slider_node.custom_minimum_size.y = 32
-	slider_node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var track := box(Color("36363c"), 2)
-	track.content_margin_top = 2
-	track.content_margin_bottom = 2
-	var fill := box(Color("c4c4cc"), 2)
-	slider_node.add_theme_stylebox_override("slider", track)
-	slider_node.add_theme_stylebox_override("grabber_area", fill)
-	slider_node.add_theme_stylebox_override("grabber_area_highlight", fill)
-	slider_node.mouse_entered.connect(UIGlobal.play_ui_hover)
-	slider_node.drag_started.connect(UIGlobal.play_ui_click)
+	var slider_node := make_slider(title,low,high,step,float(UIGlobal.settings[key]))
 	group.add_child(slider_node)
 	var display := func(number: float):
 		if suffix == "%": value.text = "%d%%" % roundi(number * 100)
@@ -550,22 +572,7 @@ func graphics_slider(title: String, key: String, low: float, high: float, step: 
 	labels.add_child(label)
 	var value := label_text("", 18, SECONDARY)
 	labels.add_child(value)
-	var control := HSlider.new()
-	control.min_value = low
-	control.max_value = high
-	control.step = step
-	control.value = float(GraphicsSettings.settings[key])
-	control.custom_minimum_size.y = 32
-	control.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var track := box(Color("36363c"), 2)
-	track.content_margin_top = 2
-	track.content_margin_bottom = 2
-	var fill := box(Color("c4c4cc"), 2)
-	control.add_theme_stylebox_override("slider", track)
-	control.add_theme_stylebox_override("grabber_area", fill)
-	control.add_theme_stylebox_override("grabber_area_highlight", fill)
-	control.mouse_entered.connect(UIGlobal.play_ui_hover)
-	control.drag_started.connect(UIGlobal.play_ui_click)
+	var control := make_slider(title,low,high,step,float(GraphicsSettings.settings[key]))
 	group.add_child(control)
 	control.set_meta("value_label", value)
 	graphics_controls[key] = control
