@@ -69,7 +69,7 @@ func _ready() -> void:
 	GraphicsSettings.changed.connect(refresh_graphics_controls)
 
 func _input(event: InputEvent) -> void:
-	if ObjectInspection.active:
+	if ObjectInspection.active or Inventory.active:
 		return
 	if quitting:
 		return
@@ -108,7 +108,7 @@ func set_navigation_mode(keyboard: bool, force: bool = false) -> void:
 		button.call("set_keyboard_mode", keyboard)
 
 func _ao_perder_foco() -> void:
-	if not quitting and not menu_aberto and not ObjectInspection.active:
+	if not quitting and not menu_aberto and not ObjectInspection.active and not Inventory.active:
 		show_page("pause")
 
 func definir_pausa(abrir: bool) -> void:
@@ -388,7 +388,7 @@ func build_controls() -> void:
 	content.add_child(action_button("VOLTAR", show_page.bind("pause"), 32, 72))
 	create_details("TECLADO E RATO")
 	body.add_theme_constant_override("separation", 18)
-	for pair in [["Mover", "W A S D"], ["Olhar", "Rato"], ["Interagir", "E"], ["Saltar", "Espaço"], ["Correr", "Shift"], ["Agachar", "Ctrl / C"], ["Lanterna", "F"], ["Pausa", "Esc"], ["Gráficos mínimos", "F8"]]:
+	for pair in [["Mover", "W A S D"], ["Olhar", "Rato"], ["Interagir", "E"], ["Saltar", "Espaço"], ["Correr", "Shift"], ["Agachar", "Ctrl / C"], ["Lanterna", "F"], ["Inventário", "\\"], ["Guardar objeto em exame", "F"], ["Pausa", "Esc"], ["Gráficos mínimos", "F8"]]:
 		var row := HBoxContainer.new()
 		row.custom_minimum_size.y = 34
 		body.add_child(row)

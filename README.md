@@ -71,3 +71,10 @@ Aponta para um deles e carrega **E**. Arrasta com o botão esquerdo para rodar, 
 Ao pegar, o objeto desloca-se para a frente da câmara e pode ser rodado e aproximado no próprio cenário, que continua visível. A jogabilidade fica pausada durante o exame. Não existe fundo preto, captura de ecrã ou viewport adicional.
 
 Para adicionar objetos: usa um `StaticBody3D` com `Interaction/inspectable.gd`, uma colisão e um filho `Visual` com as malhas. Preenche `nome` e `descricao` no Inspector. O sistema reutiliza as malhas e os materiais e inclui as marcações `Label3D` do objeto.
+
+## Inventário
+
+A tecla **\** abre e fecha o painel do lado direito; **Esc** também fecha.
+Ao examinar um objeto, **F / Guardar** recolhe-o para um dos seis espaços. Seleciona o objeto no inventário e escolhe **Examinar** para o voltar a ver à frente do jogador. **E / Esc** regressa ao inventário. Os objetos guardados deixam de aparecer na mesa.
+
+O painel tem animação de entrada/saída, sons, seleção e navegação por Tab/Enter. A jogabilidade fica pausada e o fundo conserva a vista da sala para manter o menu fluido. O inventário mantém-se durante a sessão da cena; ainda não existe gravação em disco.

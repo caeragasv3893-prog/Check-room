@@ -25,6 +25,7 @@ UIGlobal="*res://ui_global.gd"
 GamePresentation="*res://UI/game_presentation.gd"
 GraphicsSettings="*res://Graphics/graphics_settings.gd"
 ObjectInspection="*res://Interaction/object_inspection.gd"
+Inventory="*res://Inventory/inventory.gd"
 
 [display]
 

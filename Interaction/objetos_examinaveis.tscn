@@ -45,6 +45,7 @@ mesh = SubResource("Leg")
 position = Vector3(-0.25,0.87,0)
 rotation = Vector3(-1.5707963,0,0.12)
 script = ExtResource("Inspect")
+icone_inventario = 0
 nome = "Cartão de acesso"
 descricao = "Cartão de identificação do edifício. Examina a frente e o verso."
 [node name="Visual" type="Node3D" parent="Cartao"]
@@ -75,6 +76,7 @@ shape = SubResource("CardShape")
 position = Vector3(0.25,0.866,0)
 rotation = Vector3(-1.5707963,0,-0.15)
 script = ExtResource("Inspect")
+icone_inventario = 1
 nome = "Registo de manutenção"
 descricao = "Inspeção das portas, iluminação e ventilação. Documento deixado na mesa."
 [node name="Visual" type="Node3D" parent="Documento"]

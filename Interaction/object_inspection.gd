@@ -71,7 +71,10 @@ func build_overlay(object: StaticBody3D, source: Node3D) -> void:
 	model.scale = Vector3.ONE * (0.48 / maxf(dimension,0.01))
 	model.position = -bounds.get_center() * model.scale.x
 	# Lift the object from its world position into the inspection position.
-	pivot.global_position = source.global_position
+	if Inventory.contains(object):
+		pivot.position = Vector3(0,0,-0.85)
+	else:
+		pivot.global_position = source.global_position
 	pickup = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	pickup.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	pickup.tween_property(pivot,"position",Vector3(0,0,-zoom * 0.25),0.22)
@@ -98,7 +101,7 @@ func build_overlay(object: StaticBody3D, source: Node3D) -> void:
 	var back := preload("res://UI/clean_button.gd").new() as Button
 	back.set("menu_font", UIGlobal.FONTE)
 	back.set("font_size", 20)
-	back.text = "DEVOLVER     E / ESC"
+	back.text = "VOLTAR     E / ESC" if Inventory.contains(object) else "DEVOLVER     E / ESC"
 	back.add_theme_font_override("font",UIGlobal.FONTE)
 	back.add_theme_font_size_override("font_size",20)
 	back.custom_minimum_size = Vector2(220,48)
@@ -106,6 +109,16 @@ func build_overlay(object: StaticBody3D, source: Node3D) -> void:
 	back.offset_left = -272;back.offset_top = 24;back.offset_right = -32;back.offset_bottom = 72
 	back.pressed.connect(finish)
 	overlay.add_child(back)
+	if not Inventory.contains(object) and Inventory.items.size() < Inventory.CAPACITY:
+		var store := preload("res://UI/clean_button.gd").new() as Button
+		store.set("menu_font",UIGlobal.FONTE)
+		store.set("font_size",20)
+		store.text="GUARDAR     F"
+		store.custom_minimum_size=Vector2(220,48)
+		overlay.add_child(store)
+		store.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		store.offset_left=-272;store.offset_top=80;store.offset_right=-32;store.offset_bottom=128
+		store.pressed.connect(Inventory.collect_inspected)
 
 func label(text: String, size: int) -> Label:
 	var result := Label.new()
@@ -150,6 +163,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode in [KEY_E,KEY_ESCAPE]:
 			get_viewport().set_input_as_handled();finish();return
+		if event.physical_keycode == KEY_F:
+			get_viewport().set_input_as_handled()
+			Inventory.collect_inspected()
+			return
 		if event.physical_keycode == KEY_R:
 			rotation_target=Vector2.ZERO;zoom=2.6
 			get_viewport().set_input_as_handled()
@@ -199,3 +216,4 @@ func restore() -> void:
 	active=false;closing=false;target=null
 	get_tree().paused=false
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if get_window().has_focus() else Input.MOUSE_MODE_VISIBLE
+	Inventory.inspection_closed()
