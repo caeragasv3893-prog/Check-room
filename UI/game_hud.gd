@@ -6,11 +6,15 @@ const FONT := preload("res://Assets/Fonts/BarlowSemiCondensed-SemiBold.ttf")
 var player: CharacterBody3D
 var displayed := 1.0
 var shown_alpha := 0.0
+var cached_flags := -1
+var cached_number := -1
+var cached_count := -1
 
 func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	player=get_parent().get_parent() as CharacterBody3D
 	resized.connect(queue_redraw)
+	get_window().size_changed.connect(queue_redraw)
 
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_PAUSED:hide()
@@ -22,9 +26,17 @@ func _process(delta: float) -> void:
 		shown_alpha=0.0
 		return
 	shown_alpha=move_toward(shown_alpha,1.0,delta*6.0)
-	displayed=lerpf(displayed,clampf(player.stamina/maxf(player.stamina_max,0.01),0,1),1-exp(-12*delta))
-	modulate.a=shown_alpha
-	queue_redraw()
+	var ratio:=clampf(player.stamina/maxf(player.stamina_max,0.01),0,1)
+	var previous:=displayed
+	displayed=lerpf(displayed,ratio,1-exp(-12*delta))
+	if absf(displayed-ratio)<0.0001:displayed=ratio
+	if not is_equal_approx(modulate.a,shown_alpha):modulate.a=shown_alpha
+	var flags:=int(player.a_correr) | (int(player.agachado)<<1) | (int(player.lanterna_ativa)<<2) | (int(player.stamina_esgotada)<<3) | (int(player.stamina_espera<=0)<<4) | (int(player.stamina<player.stamina_max-0.1)<<5)
+	var number:=roundi(ratio*100)
+	var count:=Inventory.items.size()
+	if displayed!=previous or flags!=cached_flags or number!=cached_number or count!=cached_count:
+		cached_flags=flags;cached_number=number;cached_count=count
+		queue_redraw()
 
 func text(value: String, pos: Vector2, font_size: int, color: Color=INK) -> void:
 	draw_string_outline(FONT,pos,value,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,3,Color(0,0,0,0.75))

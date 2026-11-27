@@ -44,7 +44,6 @@ func begin(object: StaticBody3D) -> void:
 		if not node.is_in_group("clean_menu"):
 			canvas_states.append({"node": weakref(node), "visible": node.visible})
 			node.hide()
-	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	target.collision_layer = 0
 	source.hide()
@@ -214,6 +213,5 @@ func restore() -> void:
 	if is_instance_valid(overlay):
 		remove_child(overlay);overlay.queue_free()
 	active=false;closing=false;target=null
-	get_tree().paused=false
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if get_window().has_focus() else Input.MOUSE_MODE_VISIBLE
 	Inventory.inspection_closed()

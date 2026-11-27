@@ -26,7 +26,7 @@ void fragment() {
     float borda = smoothstep(inicio_borda, fim_borda, length(p));
     vec2 px = SCREEN_PIXEL_SIZE * blur_borda * borda;
     vec3 imagem = texture(screen_texture, uv).rgb;
-    if (blur_borda > 0.01) {
+    if (blur_borda > 0.01 && borda > 0.0) {
     imagem *= 4.0;
     imagem += texture(screen_texture, uv + vec2(px.x, 0.0)).rgb * 2.0;
     imagem += texture(screen_texture, uv - vec2(px.x, 0.0)).rgb * 2.0;

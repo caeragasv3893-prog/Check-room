@@ -14,6 +14,7 @@ var camada_face := StyleBoxFlat.new()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	resized.connect(queue_redraw)
 	for estilo: StyleBoxFlat in [camada_sombra, camada_base, camada_face]:
 		estilo.set_corner_radius_all(4)
 		estilo.set_border_width_all(1)
@@ -29,6 +30,8 @@ func _process(delta: float) -> void:
 	visible = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not visible:
 		return
+	var anterior := Vector3(progresso,pressao,0)
+	var acao_anterior := acao
 	var alvo := raio.get_collider()
 	var interativo := is_instance_valid(alvo) and alvo.has_method("interagir")
 	var destino := 1.0 if interativo else 0.0
@@ -40,7 +43,8 @@ func _process(delta: float) -> void:
 	pressao = move_toward(pressao, destino_pressao, delta * 22.0)
 	if progresso <= 0.0:
 		acao = ""
-	queue_redraw()
+	if progresso!=anterior.x or pressao!=anterior.y or acao!=acao_anterior:
+		queue_redraw()
 
 func _draw() -> void:
 	var centro := size * 0.5

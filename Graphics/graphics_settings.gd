@@ -59,6 +59,7 @@ func _ready() -> void:
 		if resource:
 			material_resources.append(resource)
 	create_overlay()
+	add_child(preload("res://UI/performance_overlay.gd").new())
 	get_tree().node_added.connect(on_node_added)
 	if "--safe-graphics" in OS.get_cmdline_user_args():
 		set_profile(0)

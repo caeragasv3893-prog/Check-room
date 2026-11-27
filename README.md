@@ -68,7 +68,7 @@ Foi reproduzida e corrigida a falha da lanterna em Baixo: o projetor estava ativ
 Há um cartão de acesso e um registo de manutenção na mesa perto do início do lobby.
 Aponta para um deles e carrega **E**. Arrasta com o botão esquerdo para rodar, usa a roda para aproximar/afastar e **R** para repor a vista. **E**, **Esc** ou **Devolver** fecham o exame e repõem o objeto exatamente no sítio original.
 
-Ao pegar, o objeto desloca-se para a frente da câmara e pode ser rodado e aproximado no próprio cenário, que continua visível. A jogabilidade fica pausada durante o exame. Não existe fundo preto, captura de ecrã ou viewport adicional.
+Ao pegar, o objeto desloca-se para a frente da câmara e pode ser rodado e aproximado no próprio cenário, que continua visível. O mundo continua a simular durante o exame; só os comandos do jogador ficam suspensos enquanto o rato roda o objeto. Não existe fundo preto, captura de ecrã ou viewport adicional.
 
 Para adicionar objetos: usa um `StaticBody3D` com `Interaction/inspectable.gd`, uma colisão e um filho `Visual` com as malhas. Preenche `nome` e `descricao` no Inspector. O sistema reutiliza as malhas e os materiais e inclui as marcações `Label3D` do objeto.
 
@@ -84,3 +84,9 @@ A grelha de 16 espaços (quatro colunas em janelas normais) abre à direita, sem
 Donut no canto inferior esquerdo com stamina de 0–100, estado de corrida/recuperação e indicação de agachado. À direita: estado real da lanterna e quantidade de objetos no inventário. A HUD oculta-se nos menus, inventário e inspeção; a crosshair conserva o seu desenho.
 
 Correr consome 18 unidades/s apenas quando há deslocação real no chão. Recupera 24/s após 0,9 s sem consumo. Ao esgotar, a corrida volta a estar disponível a partir de 25%. Andar, saltar, sensibilidade e câmara mantêm os valores anteriores. Os parâmetros estão no grupo Stamina do Player.
+
+## Diagnóstico e trabalho redundante
+
+**F9** abre/fecha medições de FPS, tempo médio por frame, processo/física, render CPU/GPU, resolução, perfil e geometria desenhada. Ativa durante a jogabilidade para medir o jogo; na pausa mede o menu. Render CPU não representa todo o trabalho de CPU. GPU pode aparecer como n/d quando o backend não fornece a medição. A instrumentação de render fica desligada quando fechas o diagnóstico.
+
+HUD e crosshair conservam os comandos de desenho quando o estado não muda. Num ensaio de 60 frames parados, cada um passou de 60 reconstruções para zero. Animações, números e alterações de estado continuam a atualizar. O blur da lente evita oito amostras repetidas onde o raio de blur é zero; o teste A/B com uma textura de detalhe produziu imagens idênticas. Não se reduziram perfis, resolução, efeitos ou velocidades. O ganho em FPS numa RTX deve ser medido nesse computador.
