@@ -1,0 +1,6 @@
+CHECKROOM - AMBIENTE V2
+Extrair para a raiz do projeto, substituir os ficheiros.
+Confirmar que World.tscn contem uma instancia de Cenas/AudioAmbiente.tscn. Nao duplicar.
+Se o Inspector mantiver valores antigos, reverter as propriedades exportadas para os novos valores: ventilacao -3, condutas -10, luzes -16, ruidos -14 dB. Audio Ativo deve estar ligado.
+Executar F5 e verificar no Output: [AudioAmbiente] Ventilacao a reproduzir: true.
+Nao altera player.gd nem World.tscn.

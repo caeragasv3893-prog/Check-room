@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" uid="uid://ceus6egyq43ni" path="res://Assets/Texture/Lobby/Mosaico.tres" id="1_js7pq"]
+
+[ext_resource type="PackedScene" uid="uid://db1rfvwoptomh" path="res://porta.tscn" id="2_bcbcq"]
+
+[ext_resource type="Material" path="res://Assets/Texture/Lobby/Parede.tres" id="2_eu7l1"]
+
+[ext_resource type="PackedScene" path="res://Cenas/LuzDeTeto.tscn" id="LuzDeTeto"]
+
+[ext_resource type="ArrayMesh" path="res://Graphics/Static/Arquivo.res" id="StaticBatch"]
+
+[sub_resource type="StandardMaterial3D" id="Marfim"]
+albedo_color = Color(0.76,0.75,0.68, 1)
+roughness = 0.56
+
+[sub_resource type="StandardMaterial3D" id="Esmalte"]
+albedo_color = Color(0.14,0.24,0.23, 1)
+roughness = 0.56
+
+[node name="Arquivo" type="Node3D"]
+
+[node name="Oeste" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(-4.035, 2.06, -0.01)
+size = Vector3(0.2, 4.12, 2.66)
+material = ExtResource("2_eu7l1")
+use_collision = true
+
+[node name="Este" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(4.055, 2.06, -0.01)
+size = Vector3(0.2, 4.12, 2.66)
+material = ExtResource("2_eu7l1")
+use_collision = true
+
+[node name="Teto" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(0.005, 4.09, -0.01)
+size = Vector3(8.28, 0.18, 2.66)
+material = SubResource("Marfim")
+use_collision = true
+
+[node name="Pavimento" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(0, 0.0005, -0.0025)
+size = Vector3(8.2726, 0.2329, 2.645)
+material = ExtResource("1_js7pq")
+use_collision = true
+
+[node name="Norte" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(0, 2.06, -1.28)
+size = Vector3(8.27, 4.12, 0.2)
+material = ExtResource("2_eu7l1")
+use_collision = true
+
+[node name="ArquivoEsq" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(-1.3, 2.06, 1.32)
+size = Vector3(5.67, 4.12, 0.2)
+material = ExtResource("2_eu7l1")
+use_collision = true
+
+[node name="ArquivoDir" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(3.485, 2.06, 1.32)
+size = Vector3(1.3, 4.12, 0.2)
+material = ExtResource("2_eu7l1")
+use_collision = true
+
+[node name="ArquivoVerga" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(2.185, 3.2335, 1.32)
+size = Vector3(1.3, 1.773, 0.2)
+material = ExtResource("2_eu7l1")
+use_collision = true
+
+[node name="ArquivoAroE" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(1.51, 1.23, 1.32)
+size = Vector3(0.05, 2.23, 0.24)
+material = SubResource("Esmalte")
+use_collision = true
+
+[node name="ArquivoAroD" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(2.86, 1.23, 1.32)
+size = Vector3(0.05, 2.23, 0.24)
+material = SubResource("Esmalte")
+use_collision = true
+
+[node name="ArquivoTravessa" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(2.185, 2.367, 1.32)
+size = Vector3(1.4, 0.04, 0.24)
+material = SubResource("Esmalte")
+use_collision = true
+
+[node name="PortaArquivo" parent="." instance=ExtResource("2_bcbcq")]
+position = Vector3(1.585, 0.117, 1.32)
+legenda = "Arquivo"
+
+[node name="LuzArquivo" parent="." instance=ExtResource("LuzDeTeto")]
+position = Vector3(0.285, 3.64, -0.08)
+light_energy = 1.15
+
+[node name="GeometriaEstatica" type="MeshInstance3D" parent="."]
+mesh = ExtResource("StaticBatch")

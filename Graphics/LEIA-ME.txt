@@ -1,0 +1,68 @@
+CHECKROOM / GRÁFICOS
+
+DEFINIÇÕES NO JOGO
+ESC > DEFINIÇÕES > GRÁFICOS.
+Médio é o perfil por defeito. As alterações têm efeito imediato e são guardadas
+em user://checkroom_graphics.cfg, separadas das opções de câmara e som.
+Repor gráficos volta ao perfil Médio. Os ajustes individuais mostram Personalizado.
+O brilho, o limite de FPS e o contador de FPS são independentes do perfil.
+
+PERFIS
+Muito baixo: resolução 3D a 50%, sem sombras, reflexos, poeira ou lente.
+Baixo: 65%, materiais simplificados, sem sombras nem efeitos de ecrã pesados.
+Médio: 85%, FSR 1, MSAA 2x, materiais com normais e rugosidade, sombras baixas,
+reflexos das salas, SSAO baixo, feixe com 12 amostras, 30 partículas e anéis na lanterna.
+Alto: 100%, MSAA 2x, sombras médias, SSR e SSIL, feixe com 24 amostras,
+60 partículas, acabamento dos materiais, lente completa e halo da lanterna.
+Ultra: 125%, MSAA 4x, sombras altas e efeitos de ecrã em qualidade superior.
+O desempenho depende do computador. Os perfis não prometem um número de FPS.
+
+CONTROLOS INDIVIDUAIS
+Resolução 3D de 50 a 125%, reconstrução bilinear/FSR 1/FSR 2, limite de FPS,
+contador opcional, suavização desligada/FXAA/MSAA 2x/4x/8x/TAA,
+filtragem anisotrópica, detalhe dos materiais, sombras do cenário e da lanterna,
+reflexos das salas, SSR, SSAO, SSIL, brilho das luzes, feixes, poeira,
+lente, anéis/halo da lanterna e luminosidade.
+A UI continua na resolução da janela quando se baixa a resolução 3D.
+O FSR 2 inclui a sua suavização temporal; escolher outro AA muda para FSR 1.
+A opção de ecrã inteiro e VSync continua em DEFINIÇÕES > ECRÃ.
+As setas dos seletores aceitam rato, Enter e setas esquerda/direita.
+
+PC DA ESCOLA
+Começa por Baixo. Se continuar lento, escolhe Muito baixo ou carrega F8.
+F8 funciona também durante a pausa e guarda o perfil Muito baixo.
+Se o jogo nem abrir por causa do Direct3D/Vulkan, fecha-o e usa Iniciar-Leve.bat:
+arrasta o executável do Godot 4.7 para o ficheiro .bat ou indica o caminho pedido.
+Este arranque usa OpenGL/Compatibility e força Muito baixo.
+O projeto normal continua em Forward+ e o renderizador do editor não é alterado.
+Não há reinício automático nem alteração de definições globais do computador.
+
+COMPATIBILIDADE
+Os controlos não suportados pelo renderizador ficam indisponíveis na interface.
+SSR, SSAO, SSIL, FSR 2 e TAA requerem Forward+.
+No arranque OpenGL usa-se reconstrução bilinear; FXAA, brilho avançado e projeção
+dos anéis ficam desligados. A lanterna continua a funcionar como luz simples.
+
+IMPLEMENTAÇÃO
+Graphics/graphics_settings.gd é um autoload independente.
+As opções aplicam-se ao Viewport, Environment, RenderingServer e nós reais da cena.
+Os perfis baixos desligam também a simulação de poeira e a cópia de ecrã da lente.
+Os shaders dos materiais usam menos amostras em Baixo; os mapas originais mantêm-se.
+As ReflectionProbes atualizam uma vez; o atlas usa 128 px para reduzir o custo base.
+O feixe mantém o recorte por profundidade, com 12 ou 24 amostras.
+A lente Leve preserva a distorção e a vinheta, com uma só amostra de imagem.
+
+PRESERVADO
+Movimento, salto, sensibilidade, suavidade, bob, FOV, crosshair, tecla E,
+geometria, colisões, avatar, animações e sons de interface da versão anterior.
+Não foi integrado multiplayer.
+As licenças dos assets originais e os créditos anteriores mantêm-se.
+
+REVISÃO VISUAL E DESEMPENHO
+Atlas ajustado para as poucas luzes interiores e filtragem PCF sem o grão de PCSS.
+Bias corrigido para evitar auto-sombra no teto e nas portas.
+Fonte da sinalética separada em Graphics/Fonts, com MSDF e mipmaps.
+Geometria de Lobby, SalaDeEspera, Arquivo e Banco agrupada por material.
+Mantêm-se os CSG escondidos e todas as colisões. Tools/preparar_geometria.gd regenera as malhas.
+A vista de teste do lobby passou de 49 para 28 pedidos de desenho no Médio;
+isso não equivale a uma percentagem garantida de FPS no computador do utilizador.

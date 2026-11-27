@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://3nfxuxuigp4g"]
+
+[ext_resource type="Script" uid="uid://b510p3et34u8h" path="res://player.gd" id="1_4flbx"]
+[ext_resource type="PackedScene" path="res://Cenas/HUD.tscn" id="hud"]
+[ext_resource type="Script" uid="uid://6gmb12athrnw" path="res://Assets/Models/lewis_player.gd" id="lewis_player_script"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6cb38"]
+
+[sub_resource type="Shader" id="Shader_bodycam"]
+code = "shader_type canvas_item;
+render_mode unshaded, blend_disabled;
+
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
+uniform float distorcao : hint_range(0.0, 0.35, 0.005) = 0.18;
+uniform float vinheta : hint_range(0.0, 0.6, 0.01) = 0.24;
+uniform float blur_borda : hint_range(0.0, 12.0, 0.1) = 5.0;
+uniform float inicio_borda : hint_range(0.0, 1.0, 0.01) = 0.55;
+uniform float fim_borda : hint_range(0.0, 1.5, 0.01) = 1.0;
+
+void fragment() {
+    vec2 p = SCREEN_UV * 2.0 - 1.0;
+    float r2 = dot(p, p);
+    float zoom = 1.0 + 2.2 * distorcao;
+    vec2 uv = (p * (1.0 + distorcao * r2) / zoom) * 0.5 + 0.5;
+    uv = clamp(uv, vec2(0.0), vec2(1.0));
+    float borda = smoothstep(inicio_borda, fim_borda, length(p));
+    vec2 px = SCREEN_PIXEL_SIZE * blur_borda * borda;
+    vec3 imagem = texture(screen_texture, uv).rgb;
+    if (blur_borda > 0.01) {
+    imagem *= 4.0;
+    imagem += texture(screen_texture, uv + vec2(px.x, 0.0)).rgb * 2.0;
+    imagem += texture(screen_texture, uv - vec2(px.x, 0.0)).rgb * 2.0;
+    imagem += texture(screen_texture, uv + vec2(0.0, px.y)).rgb * 2.0;
+    imagem += texture(screen_texture, uv - vec2(0.0, px.y)).rgb * 2.0;
+    imagem += texture(screen_texture, uv + px).rgb;
+    imagem += texture(screen_texture, uv - px).rgb;
+    imagem += texture(screen_texture, uv + vec2(px.x, -px.y)).rgb;
+    imagem += texture(screen_texture, uv + vec2(-px.x, px.y)).rgb;
+    imagem /= 16.0;
+    }
+    imagem *= 1.0 - vinheta * borda;
+    COLOR = vec4(imagem, 1.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bodycam"]
+shader = SubResource("Shader_bodycam")
+shader_parameter/distorcao = 0.18
+shader_parameter/vinheta = 0.24
+shader_parameter/blur_borda = 0.0
+shader_parameter/inicio_borda = 0.55
+shader_parameter/fim_borda = 1.0
+
+[node name="Player" type="CharacterBody3D" unique_id=750606056]
+script = ExtResource("1_4flbx")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1562837168]
+shape = SubResource("CapsuleShape3D_6cb38")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=782891934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+current = true
+cull_mask = 524287
+fov = 98.0
+
+[node name="Interacao" type="RayCast3D" parent="Camera3D" unique_id=2094525670]
+target_position = Vector3(0, 0, -2.5)
+
+[node name="Bodycam" type="CanvasLayer" parent="." unique_id=1192802629]
+layer = 0
+
+[node name="Captura" type="BackBufferCopy" parent="Bodycam" unique_id=674779985]
+copy_mode = 2
+
+[node name="Lente" type="ColorRect" parent="Bodycam" unique_id=1730341134]
+material = SubResource("ShaderMaterial_bodycam")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" parent="." unique_id=2002777962 instance=ExtResource("hud")]
+
+[node name="ModeloLewis" type="Node3D" parent="." unique_id=1088770308]
+script = ExtResource("lewis_player_script")

@@ -1,0 +1,29 @@
+CHECKROOM — Integracao das animacoes KinemIQ / Quaternius
+
+Abre project.godot no Godot. Aguarda a importacao de Assets/Models/Lewis_KinemIQ.glb.
+O controlador ModeloLewis ja aponta para esse GLB. Nao precisas de Blender,
+Codex, nem de configurar novamente o Bone Map.
+
+O GLB novo conserva a geometria e o rig do Lewis e tem oito clips retargetados
+numericamente a partir dos ficheiros GLB originais do pack que enviaste.
+Os movimentos dos ossos provem dos clips existentes; nao foram criadas novas
+animacoes procedurais. A translacao horizontal foi retirada para evitar dupla
+locomocao; o contacto dos pes foi ajustado a geometria do Lewis. Os clips de
+salto sao ajustados em tempo de reproducao ao salto fisico. O pack nao inclui
+strafe nem caminhada para tras: o controlador reutiliza Walk_forwards e inverte
+a reproducao para andar para tras. A corrida e agachamento estao importados,
+mas nao sao ligados a controlos novos.
+
+O Lewis.glb original e o respetivo .import/BoneMap foram preservados exatamente.
+O player.gd, player.tscn, mapa, audio, HUD e configuracoes do projeto nao foram
+alterados. O controlador do modelo foi substituido. A cabeca separada continua
+em Shadows Only; o corpo foi recuado ligeiramente para reduzir clipping.
+A pasta .godot (cache regeneravel do editor) nao esta no ZIP.
+
+Atribuicao dos movimentos: Universal Animation Library (Quaternius), pack
+KinemIQ Free Animation Pack (CC0), conforme Assets/Animations/README.txt.
+A licenca do modelo Lewis e independente.
+
+Validacao: estrutura GLB, referencias, duracoes e canais verificados por script.
+Nao foi possivel executar Godot neste ambiente. Se houver problemas de pose,
+clipping ou importacao, confirma no Godot; o resultado visual nao foi validado.

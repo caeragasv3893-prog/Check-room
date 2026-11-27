@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ceus6egyq43ni"]
+
+[ext_resource type="Texture2D" uid="uid://b2xy4vapbvwfj" path="res://Assets/Texture/Lobby/Texturas/Mosaico_Cor.png" id="cor_base"]
+[ext_resource type="Texture2D" uid="uid://pynsajvo26xn" path="res://Assets/Texture/Lobby/Texturas/Mosaico_Mascara.png" id="mascara"]
+[ext_resource type="Texture2D" uid="uid://4gnbawnnlltm" path="res://Assets/Texture/Lobby/Texturas/Mosaico_Normal.png" id="normal"]
+[ext_resource type="Texture2D" uid="uid://cgedi1jo242cg" path="res://Assets/Texture/Lobby/Texturas/Mosaico_Rugosidade.png" id="rugosidade"]
+[ext_resource type="Shader" uid="uid://bwc3b2ktyvevj" path="res://Assets/Texture/Lobby/Mosaico.gdshader" id="s"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("s")
+shader_parameter/cor_azulejo_a = Color(0.82, 0.805, 0.745, 1)
+shader_parameter/cor_azulejo_b = Color(0.89, 0.875, 0.82, 1)
+shader_parameter/repeticao = 0.625
+shader_parameter/mapa_cor_base = ExtResource("cor_base")
+shader_parameter/mapa_normal = ExtResource("normal")
+shader_parameter/mapa_rugosidade = ExtResource("rugosidade")
+shader_parameter/mapa_mascara = ExtResource("mascara")

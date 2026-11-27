@@ -1,0 +1,13 @@
+CHECKROOM - LEWIS DYNAMIC
+
+Base: CheckRoom-KinemIQ-Completo.zip. O modelo antigo, BoneMap, cenas, player.gd, sons e configuracoes foram preservados.
+
+Extrair o projeto e importar project.godot; nao necessita de Blender. O ModeloLewis carrega Lewis_Dynamic.glb.
+
+O AnimationTree usa BlendSpace2D e a velocidade real do CharacterBody3D; transicoes com crossfade e fase de caminhada sincronizada. O corpo e a camera partilham a interpolacao de posicao e o yaw, mas o corpo nao herda pitch nem roll. O capacete/pescoco superior usa a camada visual 20, excluida apenas da camera principal. A malha do colar foi fechada com uma superficie de tecido.
+
+Origem: animacoes originais do pack KinemIQ/Quaternius fornecido pelo utilizador (CC0, ver Assets/Animations/README.txt). Sete direcoes adicionais derivadas da caminhada existente por transformacao de trajetorias de pes e IK analitico de duas articulacoes; nao sao clips novos descarregados nem mocap adicional. Foi pesquisado o pack Universal Animation Library (https://quaternius.itch.io/universal-animation-library), mas a transferencia nao estava disponivel neste ambiente.
+
+Ajustes no Inspector: ModeloLewis > Corpo em primeira pessoa > deslocamento, escala_modelo, ocultar_cabeca, near_camera; Locomocao > ritmo_caminhada, suavidade_direcao, transicao.
+
+Validacao: estrutura GLB, canais, buffers, integridade ZIP e preservacao dos ficheiros anteriores. Godot nao esta instalado no ambiente de trabalho; comportamento visual, importacao e sombras nao foram confirmados em execucao. O movimento dos pes e uma adaptacao e pode precisar de ajuste para a velocidade de jogo.

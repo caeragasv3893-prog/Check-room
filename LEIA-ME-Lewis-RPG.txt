@@ -1,0 +1,9 @@
+CHECKROOM - LEWIS RPG
+
+O controlador usa exclusivamente Lewis_RPG.glb (23 clips novos, fonte Explosive LLC RPG Animations GLB FREE). Os modelos e bibliotecas anteriores foram preservados como backup e nao sao usados em jogo.
+
+8 strafe, 8 run, idle, jump, fall, land, activate e 2 turn loops. Os bracos dos clips de locomocao foram suavizados para reduzir a postura de combate. A locomocao usa mistura por velocidade e direcao, e transicoes de estado. A cabeca e o colar superior ficam numa camada excluida da Camera3D do jogador.
+
+Extrair numa pasta nova e abrir project.godot. Nao e necessario Blender. No no Player/ModeloLewis podes ajustar deslocamento, ritmo_caminhada, velocidade_strafe, suavidade_direcao e transicao.
+
+A fisica, audio, UI, mapa, player.gd e player.tscn foram preservados. A conversao foi validada estruturalmente; nao houve teste no editor Godot neste ambiente.

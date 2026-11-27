@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" uid="uid://ceus6egyq43ni" path="res://Assets/Texture/Lobby/Mosaico.tres" id="1_js7pq"]
+
+[ext_resource type="Material" path="res://Assets/Texture/Lobby/Parede.tres" id="2_eu7l1"]
+
+[ext_resource type="PackedScene" path="res://Cenas/LuzDeTeto.tscn" id="LuzDeTeto"]
+
+[ext_resource type="PackedScene" path="res://Cenas/Banco.tscn" id="Banco"]
+
+[ext_resource type="ArrayMesh" path="res://Graphics/Static/SalaDeEspera.res" id="StaticBatch"]
+
+[sub_resource type="StandardMaterial3D" id="Marfim"]
+albedo_color = Color(0.76,0.75,0.68, 1)
+roughness = 0.56
+
+[node name="SalaDeEspera" type="Node3D"]
+
+[node name="Oeste" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(-4.035, 2.06, 0)
+size = Vector3(0.2, 4.12, 5.86)
+material = ExtResource("2_eu7l1")
+use_collision = true
+
+[node name="Este" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(4.055, 2.06, 0)
+size = Vector3(0.2, 4.12, 5.86)
+material = ExtResource("2_eu7l1")
+use_collision = true
+
+[node name="Teto" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(0.005, 4.09, 0)
+size = Vector3(8.28, 0.18, 5.86)
+material = SubResource("Marfim")
+use_collision = true
+
+[node name="Pavimento" type="CSGBox3D" parent="."]
+visible = false
+position = Vector3(0, 0.0005, -0.0375)
+size = Vector3(8.2726, 0.2329, 5.785)
+material = ExtResource("1_js7pq")
+use_collision = true
+
+[node name="LuzEspera" parent="." instance=ExtResource("LuzDeTeto")]
+position = Vector3(-0.815, 3.64, -0.13)
+light_energy = 1.65
+
+[node name="Banco" parent="." instance=ExtResource("Banco")]
+position = Vector3(-3.395, 0, 0.24)
+
+[node name="GeometriaEstatica" type="MeshInstance3D" parent="."]
+mesh = ExtResource("StaticBatch")

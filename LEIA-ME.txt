@@ -1,0 +1,20 @@
+CHECKROOM — PASSOS V2
+
+Extrair para a raiz do projeto (onde se encontra project.godot). Substituir player.gd. Não alterar player.tscn.
+Os WAV antigos podem ficar na pasta; o novo script não os utiliza.
+
+Para definir a superfície, selecionar o nó com colisão do chão (ou um pai desse nó) e adicionar em Node > Groups:
+chao_mosaico — 9 sons
+chao_betao — 9 sons
+chao_madeira — 9 sons
+chao_metal — 8 sons
+chao_relva — 9 sons
+chao_gravilha — 10 sons
+chao_agua — 5 sons
+
+Alternativa: metadata material_chao com um dos nomes acima, sem o prefixo chao_.
+Sem grupo ou metadata reconhecida, utiliza piso_padrao (mosaico por defeito).
+O grupo chao_alcatifa deixa de ter som próprio, pois o pack não inclui alcatifa.
+Aterragem usa uma amostra do material atual com pitch mais grave; não há amostras dedicadas no pack.
+Os volumes são ajustáveis no Inspector: volume_passos e volume_aterragem.
+Créditos obrigatórios CC BY 3.0 e informação CC0: Sounds/Passos/CREDITOS.txt. Manter os créditos na distribuição do jogo.

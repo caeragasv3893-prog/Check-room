@@ -1,0 +1,108 @@
+[gd_scene format=3 uid="uid://di2eqpcbhae6r"]
+
+[ext_resource type="Material" uid="uid://ceus6egyq43ni" path="res://Assets/Texture/Lobby/Mosaico.tres" id="1_js7pq"]
+[ext_resource type="PackedScene" uid="uid://db1rfvwoptomh" path="res://porta.tscn" id="2_bcbcq"]
+[ext_resource type="Material" path="res://Assets/Texture/Lobby/Parede.tres" id="2_eu7l1"]
+[ext_resource type="PackedScene" uid="uid://gpso3qx57awn" path="res://FocoCircular.tscn" id="3_bcbcq"]
+[ext_resource type="PackedScene" path="res://Cenas/LuzDeTeto.tscn" id="LuzDeTeto"]
+
+[ext_resource type="ArrayMesh" path="res://Graphics/Static/Lobby.res" id="StaticBatch"]
+
+[sub_resource type="StandardMaterial3D" id="Marfim"]
+albedo_color = Color(0.76, 0.75, 0.68, 1)
+roughness = 0.56
+
+[sub_resource type="StandardMaterial3D" id="Esmalte"]
+albedo_color = Color(0.14, 0.24, 0.23, 1)
+roughness = 0.56
+
+[node name="Lobby" type="Node3D" unique_id=1930019409]
+
+[node name="Floor" type="CSGBox3D" parent="." unique_id=129746319]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0001196, 0.00046086, -0.00872803)
+material_override = ExtResource("1_js7pq")
+use_collision = true
+size = Vector3(8.272583, 0.23291016, 8.6553955)
+
+[node name="Porta" parent="." unique_id=1339999709 instance=ExtResource("2_bcbcq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0190747, 0.117, -4.24)
+
+[node name="FocoCircular" parent="." unique_id=26512745 instance=ExtResource("3_bcbcq")]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2537348, 4.258676, 0)
+
+[node name="Oeste" type="CSGBox3D" parent="." unique_id=1727014279]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.035, 2.06, 0)
+use_collision = true
+size = Vector3(0.2, 4.12, 8.65)
+material = ExtResource("2_eu7l1")
+
+[node name="Este" type="CSGBox3D" parent="." unique_id=731919846]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.055, 2.06, 0)
+use_collision = true
+size = Vector3(0.2, 4.12, 8.65)
+material = ExtResource("2_eu7l1")
+
+[node name="Teto" type="CSGBox3D" parent="." unique_id=331948378]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.005, 4.09, 0)
+use_collision = true
+size = Vector3(8.28, 0.18, 8.65)
+material = SubResource("Marfim")
+
+[node name="Sul" type="CSGBox3D" parent="." unique_id=3386163]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.06, 4.24)
+use_collision = true
+size = Vector3(8.27, 4.12, 0.2)
+material = ExtResource("2_eu7l1")
+
+[node name="PassagemEsq" type="CSGBox3D" parent="." unique_id=1342293347]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.083, 2.06, -4.24)
+use_collision = true
+size = Vector3(4.1041, 4.12, 0.2)
+material = ExtResource("2_eu7l1")
+
+[node name="PassagemDir" type="CSGBox3D" parent="." unique_id=1374825621]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.702, 2.06, -4.24)
+use_collision = true
+size = Vector3(2.8659, 4.12, 0.2)
+material = ExtResource("2_eu7l1")
+
+[node name="PassagemVerga" type="CSGBox3D" parent="." unique_id=1483239173]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6191, 3.2335, -4.24)
+use_collision = true
+size = Vector3(1.3, 1.773, 0.2)
+material = ExtResource("2_eu7l1")
+
+[node name="PassagemAroE" type="CSGBox3D" parent="." unique_id=766449432]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0559, 1.23, -4.24)
+use_collision = true
+size = Vector3(0.05, 2.23, 0.24)
+material = SubResource("Esmalte")
+
+[node name="PassagemAroD" type="CSGBox3D" parent="." unique_id=345194946]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2941, 1.23, -4.24)
+use_collision = true
+size = Vector3(0.05, 2.23, 0.24)
+material = SubResource("Esmalte")
+
+[node name="PassagemTravessa" type="CSGBox3D" parent="." unique_id=603373081]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6191, 2.367, -4.24)
+use_collision = true
+size = Vector3(1.4, 0.04, 0.24)
+material = SubResource("Esmalte")
+
+[node name="LuzEntrada" parent="." unique_id=225987156 instance=ExtResource("LuzDeTeto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2453754, 3.64, 0.019317985)
+
+[node name="GeometriaEstatica" type="MeshInstance3D" parent="."]
+mesh = ExtResource("StaticBatch")

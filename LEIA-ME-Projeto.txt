@@ -1,0 +1,44 @@
+CHECKROOM / INTERFACE E GRÁFICOS
+
+ABRIR
+Extrai a pasta completa, abre project.godot no Godot 4.7 e usa F5.
+O jogo começa diretamente no cenário, como na base original.
+ESC abre a pausa. Não precisas de correr o instalador do Lewis nem de instalar Blender.
+
+INTERFACE
+Pausa, definições e controlos com tipografia simples e cores neutras.
+As definições de câmara, som, ecrã e gráficos são guardadas automaticamente.
+ESC > DEFINIÇÕES > GRÁFICOS: cinco perfis e ajustes individuais.
+Médio é o perfil por defeito. F8 aplica Muito baixo para recuperar desempenho.
+Se o jogo não abrir no PC da escola, consulta Graphics/LEIA-ME.txt e Iniciar-Leve.bat.
+As predefinições mantêm a velocidade, o salto, a suavidade e o FOV.
+O bob fica ligeiramente mais visível e a lente tem menos desfoque nas bordas.
+Repor, nas definições, volta a esses valores.
+A crosshair e a tecla E usam o mesmo mira.gd e HUD da base original.
+
+CONTROLOS
+WASD: mover
+Rato: olhar
+E: interagir
+Espaço: saltar
+ESC: pausa
+F8: aplicar gráficos Muito baixo
+Adições opcionais: Shift para correr, Ctrl/C para agachar e F para a lanterna.
+
+AVATAR
+O corpo completo permanece no projeto, com as animações.
+O avatar do Player local usa a camada visual 20, excluída pela sua câmara.
+Um Player com jogador_local = false usa a camada 1 e não assume os controlos nem a câmara.
+Não foi integrado multiplayer.
+
+FICHEIROS
+UI/: novos componentes dos menus e respetivas fontes.
+Cenas/menu_pausa.gd: ligação ao menu.
+ui_global.gd: definições e tema original do jogo.
+player.gd: comportamento original com os controlos adicionais.
+Assets/Models/lewis_player.gd: visibilidade local e compatibilidade dos clips importados.
+
+O mapa, as colisões, o HUD e a crosshair mantêm a base anterior.
+Iluminação, materiais e pós-processamento foram revistos; consulta Graphics/LEIA-ME.txt.
+A lanterna tem anéis de projeção e transições suaves. A interface tem som de hover e clique.
+Os modelos, fontes de animação e créditos anteriores estão preservados.

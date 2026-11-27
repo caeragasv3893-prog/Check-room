@@ -1,0 +1,14 @@
+# Godot generated imports, shaders and editor state
+.godot/
+# Exports and local credentials
+export_credentials.cfg
+exports/
+builds/
+*.log
+# Temporary editor/OS files
+*.tmp
+*.blend1
+.DS_Store
+Thumbs.db
+# Historical screenshots and local visual QA exports
+/Preview/

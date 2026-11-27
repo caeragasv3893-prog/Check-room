@@ -1,0 +1,10 @@
+CheckRoom — UAL1 locomotion
+
+Base: CheckRoom-Lewis-RPG.zip.
+Idle, frente, jog, sprint, crouch, salto e interacao: Universal Animation Library 1 Standard, Quaternius (CC0).
+O UAL1 Standard nao inclui strafe ou marcha atras. Os 14 clips direcionais Hybrid usam pernas/pelve dos clips RPG originais e tronco/bracos do UAL1.
+Sprint e crouch estao disponiveis no GLB, mas nao foram adicionados novos controlos ao jogador.
+Walk/Jog foram normalizados a ciclos de 1 segundo e a fase dos passos foi ajustada para o blending. A velocidade real do jogador nao foi alterada.
+Cabeça separada por camada de render, escondida da camera local; o corpo nao herda pitch/roll.
+Abre project.godot. O novo modelo e selecionado automaticamente em lewis_player.gd.
+Nao foi possivel testar o motor Godot neste ambiente.

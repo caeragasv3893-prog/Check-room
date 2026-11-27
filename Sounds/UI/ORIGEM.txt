@@ -1,0 +1,1 @@
+Sons de interface sintetizados para o CheckRoom. Tons e ruído gerados, sem amostras de terceiros.

@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://db1rfvwoptomh"]
+
+[ext_resource type="Script" uid="uid://d4esroid0fv6e" path="res://porta.gd" id="1_5rp3s"]
+
+[ext_resource type="FontFile" path="res://Graphics/Fonts/Sinaletica.ttf" id="2_fonte"]
+
+[sub_resource type="StandardMaterial3D" id="PortaPBR"]
+albedo_color = Color(0.48, 0.5, 0.47, 1)
+roughness = 0.48
+metallic_specular = 0.35
+clearcoat_enabled = true
+clearcoat = 0.1
+clearcoat_roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_6cb38"]
+size = Vector3(1.2, 2.2, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6cb38"]
+size = Vector3(1.2, 2.2, 0.12)
+
+[node name="Porta" type="AnimatableBody3D" unique_id=1339999709]
+script = ExtResource("1_5rp3s")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1328529868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.1, 0)
+mesh = SubResource("BoxMesh_6cb38")
+material_override = SubResource("PortaPBR")
+
+[node name="Label3D" type="Label3D" parent="MeshInstance3D" unique_id=1492893111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08121979)
+font = ExtResource("2_fonte")
+font_size = 64
+pixel_size = 0.0025
+outline_size = 2
+outline_modulate = Color(0.05, 0.06, 0.06, 0.65)
+texture_filter = 3
+text = "Porta dos
+paninas"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1841294824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.1, 0)
+shape = SubResource("BoxShape3D_6cb38")

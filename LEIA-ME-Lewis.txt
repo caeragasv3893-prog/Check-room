@@ -1,0 +1,9 @@
+CHECKROOM — LEWIS
+
+Fecha o Godot, extrai na raiz do projeto (junto ao project.godot), substitui player.tscn e abre novamente. Espera pela importacao GLB. Nao necessita Blender ou Codex.
+
+Lewis.glb foi construido diretamente a partir do .blend fornecido, com malha de corpo inteiro, UV, pesos dos ossos e tres texturas PBR. O capacete e separado para sombra. O GLB inclui animacoes basicas Idle, Walk, Strafe e Jump, criadas para este projeto; em jogo o script usa animacao procedural. Nao inclui animacoes originais nem controlos/constraints Blender.
+
+A integracao nao altera player.gd. Se personalizaste player.tscn localmente, em vez de o substituir adiciona um Node3D filho do Player, com o nome ModeloLewis e o script Assets/Models/lewis_player.gd. Ajusta deslocamento no Inspector se necessario.
+
+A estrutura e os dados GLB foram validados; nao foi possivel executar Godot ou validar visualmente o rig. Confirma os direitos de utilizacao do modelo antes de publicar o jogo.
