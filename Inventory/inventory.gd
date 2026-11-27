@@ -111,13 +111,13 @@ func build_ui() -> void:
 	add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
-	dim.color = Color(0,0,0,0.22)
+	dim.color = Color(0,0,0,0.12)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel = Panel.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color=Color("151719")
+	style.bg_color=Color(0.082,0.090,0.098,0.68)
 	style.border_color=Color(1,1,1,0.12)
 	style.border_width_left=1
 	panel.add_theme_stylebox_override("panel",style)
