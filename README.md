@@ -68,6 +68,6 @@ Foi reproduzida e corrigida a falha da lanterna em Baixo: o projetor estava ativ
 Há um cartão de acesso e um registo de manutenção na mesa perto do início do lobby.
 Aponta para um deles e carrega **E**. Arrasta com o botão esquerdo para rodar, usa a roda para aproximar/afastar e **R** para repor a vista. **E**, **Esc** ou **Devolver** fecham o exame e repõem o objeto exatamente no sítio original.
 
-Durante o exame, a jogabilidade fica pausada. Só o objeto é desenhado numa pequena vista independente, com iluminação própria; o cenário 3D fica suspenso. A interface mantém a resolução nativa em todos os perfis gráficos.
+Ao pegar, o objeto desloca-se para a frente da câmara e pode ser rodado e aproximado no próprio cenário, que continua visível. A jogabilidade fica pausada durante o exame. Não existe fundo preto, captura de ecrã ou viewport adicional.
 
 Para adicionar objetos: usa um `StaticBody3D` com `Interaction/inspectable.gd`, uma colisão e um filho `Visual` com as malhas. Preenche `nome` e `descricao` no Inspector. O sistema reutiliza as malhas e os materiais e inclui as marcações `Label3D` do objeto.
