@@ -46,7 +46,7 @@ Mais detalhes: `Graphics/LEIA-ME.txt` e `LEIA-ME-Projeto.txt`.
 ## Fluidez da interface
 
 O menu usa a resolução nativa, sem o custo de renderização 3D do perfil Ultra.
-Durante a pausa conserva-se a última imagem do jogo na gráfica; a cena não volta a ser desenhada enquanto navegas.
+A jogabilidade usa diretamente o viewport original da janela. Só ao abrir a pausa é capturada uma imagem do jogo, e a cena deixa de ser desenhada enquanto navegas. Ao continuar, a captura é libertada.
 O menu tem um limite independente de 120 FPS, respeitando o VSync/monitor. O limite escolhido para o jogo volta ao continuar.
 Trocar perfis ou arrastar opções gráficas na pausa guarda as preferências e aplica as alterações ao continuar.
 O hover só inicia uma animação quando o estado muda, em vez de a reiniciar a cada movimento do rato.
@@ -56,3 +56,9 @@ O hover só inicia uma animação quando o estado muda, em vez de a reiniciar a 
 O feixe acompanha o olhar com recuperação suave (constante de 0,10 s), limitada a 14° de desvio para não ficar para trás em viragens rápidas.
 O halo acompanha a mesma direção. O rato, a câmara e o movimento mantêm a resposta anterior.
 Os valores `atraso_lanterna` e `limite_atraso_lanterna` estão no Inspector do Player, no grupo Lanterna.
+
+## Correção da regressão de renderização
+
+Foi removido o SubViewport introduzido na revisão anterior: não há render target adicional de apresentação, cópia contínua de toda a imagem ou input encaminhado durante a jogabilidade. Os perfis conservam a qualidade e a resolução anteriores.
+
+Foi reproduzida e corrigida a falha da lanterna em Baixo: o projetor estava ativo sem os dados de sombras de que necessita. O feixe com anéis usa agora um pequeno canal de profundidade sem casters quando as sombras reais estão desligadas. Foram verificados parede e chão nos cinco perfis.

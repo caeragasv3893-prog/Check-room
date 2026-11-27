@@ -68,9 +68,16 @@ A vista de teste do lobby passou de 49 para 28 pedidos de desenho no Médio;
 isso não equivale a uma percentagem garantida de FPS no computador do utilizador.
 
 INTERFACE FLUIDA
-A apresentação do jogo usa um SubViewport; a UI mantém a resolução nativa.
-O fundo da pausa fica retido na GPU, sem readback nem conversão para imagem.
-Durante a navegação, o render target 3D deixa de atualizar e o menu usa o seu próprio limite de FPS.
-As opções pesadas são aplicadas uma vez ao continuar. Resize mantém o fundo válido até esse momento.
-UI/game_presentation.gd mantém o mesmo mundo de física e encaminha os eventos do rato/teclado para o jogo.
-F6 numa cena isolada conserva o viewport e hierarquia nativos dessa cena.
+A jogabilidade voltou a renderizar diretamente no viewport original da janela.
+Não existe SubViewport adicional, mudança de hierarquia nem encaminhamento manual de input.
+Ao abrir a pausa, captura-se uma única imagem; a renderização 3D e a lente são suspensas até continuar.
+O menu mantém a resolução nativa e o seu limite independente de FPS.
+A captura é libertada ao continuar. Durante a jogabilidade não existe textura adicional de apresentação.
+As opções pesadas são aplicadas uma vez ao continuar; o hover não reinicia a cada movimento do rato.
+
+LANTERNA EM BAIXO
+Os anéis do projetor precisam de dados de profundidade mesmo sem sombras reais.
+Quando as sombras da lanterna estão desligadas, o projetor usa um atlas pequeno e máscara de casters a zero.
+Assim ilumina paredes e chão, conserva os anéis e não desenha geometria de sombras.
+Em Muito baixo mantém-se o feixe simples sem esse atlas adicional.
+A inércia da lanterna mantém-se em todos os perfis.

@@ -156,15 +156,17 @@ func on_node_added(node: Node) -> void:
 			apply_all.call_deferred()
 
 func get_game_viewport() -> Viewport:
-	return GamePresentation.game_viewport if GamePresentation.uses_separate_rendering else get_viewport()
+	return get_viewport()
+
+func uses_flashlight_projector() -> bool:
+	return int(settings.flashlight) > 0 and not compatibility
 
 func apply_all() -> void:
 	if GamePresentation.menu_active:
 		# Keep preferences live, but defer expensive render-target/shader changes until Continue.
 		apply_pending = true
 		Engine.max_fps = GamePresentation.MENU_FPS
-		if fps_label:
-			fps_label.visible = bool(settings.show_fps)
+		refresh_fps_overlay()
 		return
 	apply_pending = false
 	var viewport := get_game_viewport()
@@ -183,7 +185,13 @@ func apply_all() -> void:
 	viewport.scaling_3d_scale = scale
 	viewport.scaling_3d_mode = reconstruction
 	viewport.mesh_lod_threshold = [4.0, 2.0, 1.0][int(settings.materials)]
-	viewport.positional_shadow_atlas_size = [0, 2048, 2048, 4096][int(settings.shadows)] if int(settings.shadows) > 0 else (1024 if bool(settings.flashlight_shadows) else 0)
+	if int(settings.shadows) > 0:
+		viewport.positional_shadow_atlas_size = [0, 2048, 2048, 4096][int(settings.shadows)]
+	elif bool(settings.flashlight_shadows):
+		viewport.positional_shadow_atlas_size = 1024
+	else:
+		# The projector needs a depth channel even when no geometry casts shadows.
+		viewport.positional_shadow_atlas_size = 512 if uses_flashlight_projector() else 0
 	# Four quadrants with 1, 1, 4 and 4 slots suit the small indoor light count.
 	viewport.positional_shadow_atlas_quad_0 = 1
 	viewport.positional_shadow_atlas_quad_1 = 1
@@ -205,8 +213,7 @@ func apply_all() -> void:
 		material.set_shader_parameter("qualidade", int(settings.materials))
 	if get_tree().current_scene:
 		apply_nodes(get_tree().current_scene)
-	if fps_label:
-		fps_label.visible = bool(settings.show_fps)
+	refresh_fps_overlay()
 
 func apply_nodes(node: Node) -> void:
 	if node is WorldEnvironment and node.environment:
@@ -235,8 +242,12 @@ func apply_nodes(node: Node) -> void:
 		if int(settings.shadows) < 2:
 			node.shadow_caster_mask &= ~(1 << 19)
 		if node.name == &"Lanterna":
-			node.shadow_enabled = bool(settings.flashlight_shadows)
-			node.light_projector = FLASHLIGHT_PROJECTOR if int(settings.flashlight) > 0 and not compatibility else null
+			var projected := uses_flashlight_projector()
+			node.shadow_enabled = bool(settings.flashlight_shadows) or projected
+			if not bool(settings.flashlight_shadows):
+				# Godot requires shadow data for projectors. Zero casters keeps real shadows off.
+				node.shadow_caster_mask = 0
+			node.light_projector = FLASHLIGHT_PROJECTOR if projected else null
 		elif node.name == &"HaloDifuso":
 			node.visible = int(settings.flashlight) == 2
 		else:
@@ -303,9 +314,21 @@ func _process(delta: float) -> void:
 		fps_time += delta
 		if fps_time >= 0.25:
 			fps_time = 0.0
-			fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+			refresh_fps_overlay()
 	if notice_time > 0.0:
 		notice_time -= delta
 		notice.modulate.a = minf(1.0, notice_time)
 		if notice_time <= 0.0:
 			notice.hide()
+
+func refresh_fps_overlay() -> void:
+	if not fps_label:
+		return
+	fps_label.visible = bool(settings.show_fps)
+	if GamePresentation.menu_active:
+		# Keep live menu FPS separate from the last gameplay counter in the captured frame.
+		fps_label.position = Vector2(maxf(16.0, get_viewport().get_visible_rect().size.x - 180.0), 12)
+		fps_label.text = "Menu · %d FPS" % Engine.get_frames_per_second()
+	else:
+		fps_label.position = Vector2(16, 12)
+		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
