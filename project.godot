@@ -22,6 +22,7 @@ buses/default_bus_layout="uid://68wv17q1xl3d"
 [autoload]
 
 UIGlobal="*res://ui_global.gd"
+GamePresentation="*res://UI/game_presentation.gd"
 GraphicsSettings="*res://Graphics/graphics_settings.gd"
 
 [display]

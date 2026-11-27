@@ -12,6 +12,11 @@ var lanterna: SpotLight3D
 var luz_difusa_lanterna: SpotLight3D
 var animacao_lanterna: Tween
 var lanterna_ativa := false
+var rotacao_lanterna := Quaternion.IDENTITY
+
+@export_group("Lanterna")
+@export_range(0.0, 0.4, 0.01, "suffix:s") var atraso_lanterna := 0.10
+@export_range(0.0, 30.0, 1.0, "suffix:°") var limite_atraso_lanterna := 14.0
 
 
 @export_group("Movimento")
@@ -215,6 +220,7 @@ func _ready() -> void:
 	camera.top_level = true
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	aplicar_camera(0.0)
+	atualizar_lanterna(0.0, true)
 
 	rng.randomize()
 	piso_atual = piso_padrao if SONS_PASSOS.has(piso_padrao) else "mosaico"
@@ -315,6 +321,7 @@ func _process(delta: float) -> void:
 	atualizar_mouse_tilt(delta, yaw_anterior)
 	altura_agachado = lerpf(altura_agachado, -0.6 if agachado else 0.0, 1.0 - exp(-14.0 * delta))
 	aplicar_camera(delta)
+	atualizar_lanterna(delta)
 
 
 func aplicar_camera(delta: float) -> void:
@@ -536,6 +543,24 @@ func pode_levantar() -> bool:
 	query.exclude = [get_rid()]
 	query.collision_mask = collision_mask
 	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func atualizar_lanterna(delta: float, reiniciar: bool = false) -> void:
+	if not is_instance_valid(lanterna):
+		return
+	var objetivo := camera.global_basis.orthonormalized().get_rotation_quaternion()
+	if reiniciar or not lanterna.visible or atraso_lanterna <= 0.001:
+		rotacao_lanterna = objetivo
+	else:
+		# Exponential follow is independent of FPS and never delays the camera or input.
+		var fator := 1.0 - exp(-maxf(delta, 0.0) / atraso_lanterna)
+		rotacao_lanterna = rotacao_lanterna.slerp(objetivo, fator).normalized()
+		var diferenca := objetivo.angle_to(rotacao_lanterna)
+		var limite := deg_to_rad(limite_atraso_lanterna)
+		if diferenca > limite and diferenca > 0.0001:
+			rotacao_lanterna = objetivo.slerp(rotacao_lanterna, limite / diferenca).normalized()
+	# Its origin stays on the camera mount; only the beam direction trails behind.
+	lanterna.global_basis = Basis(rotacao_lanterna)
 
 
 func alternar_lanterna() -> void:

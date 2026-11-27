@@ -2,7 +2,7 @@ CHECKROOM / GRÁFICOS
 
 DEFINIÇÕES NO JOGO
 ESC > DEFINIÇÕES > GRÁFICOS.
-Médio é o perfil por defeito. As alterações têm efeito imediato e são guardadas
+Médio é o perfil por defeito. As alterações são aplicadas ao continuar e são guardadas
 em user://checkroom_graphics.cfg, separadas das opções de câmara e som.
 Repor gráficos volta ao perfil Médio. Os ajustes individuais mostram Personalizado.
 O brilho, o limite de FPS e o contador de FPS são independentes do perfil.
@@ -66,3 +66,11 @@ Geometria de Lobby, SalaDeEspera, Arquivo e Banco agrupada por material.
 Mantêm-se os CSG escondidos e todas as colisões. Tools/preparar_geometria.gd regenera as malhas.
 A vista de teste do lobby passou de 49 para 28 pedidos de desenho no Médio;
 isso não equivale a uma percentagem garantida de FPS no computador do utilizador.
+
+INTERFACE FLUIDA
+A apresentação do jogo usa um SubViewport; a UI mantém a resolução nativa.
+O fundo da pausa fica retido na GPU, sem readback nem conversão para imagem.
+Durante a navegação, o render target 3D deixa de atualizar e o menu usa o seu próprio limite de FPS.
+As opções pesadas são aplicadas uma vez ao continuar. Resize mantém o fundo válido até esse momento.
+UI/game_presentation.gd mantém o mesmo mundo de física e encaminha os eventos do rato/teclado para o jogo.
+F6 numa cena isolada conserva o viewport e hierarquia nativos dessa cena.

@@ -98,7 +98,9 @@ func _input(event: InputEvent) -> void:
 		else:
 			show_page("pause")
 
-func set_navigation_mode(keyboard: bool) -> void:
+func set_navigation_mode(keyboard: bool, force: bool = false) -> void:
+	if not force and keyboard_navigation == keyboard:
+		return
 	keyboard_navigation = keyboard
 	for button in get_tree().get_nodes_in_group("text_menu_buttons"):
 		button.call("set_keyboard_mode", keyboard)
@@ -123,6 +125,7 @@ func show_page(next_page: String) -> void:
 			old.queue_free()
 	if get_viewport().gui_get_focus_owner():
 		get_viewport().gui_release_focus()
+	GamePresentation.pause_rendering()
 	menu_aberto = true
 	page = next_page
 	detail_shade.visible = page != "pause"
@@ -156,7 +159,7 @@ func show_page(next_page: String) -> void:
 	animation.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	animation.tween_property(root, "modulate:a", 1.0, 0.18)
 	animation.tween_property(panel, "position:x", resting_x, 0.22)
-	set_navigation_mode(keyboard_navigation)
+	set_navigation_mode(keyboard_navigation, true)
 	if first_focus and keyboard_navigation:
 		first_focus.call_deferred("grab_focus")
 
@@ -197,6 +200,7 @@ func finish_close() -> void:
 		show_page("pause")
 		return
 	root.hide()
+	GamePresentation.resume_rendering()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_tree().paused = false
 
@@ -466,7 +470,7 @@ func build_graphics_category() -> void:
 				graphics_note("Modo de compatibilidade ativo. Usa reconstrução bilinear e efeitos compatíveis com OpenGL.")
 			graphics_choice("Limite de fotogramas", "fps_limit", ["Sem limite", "30 FPS", "45 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS", "165 FPS", "240 FPS"], [0, 30, 45, 60, 90, 120, 144, 165, 240])
 			graphics_toggle("Mostrar FPS", "show_fps")
-			graphics_note("F8 aplica Muito baixo imediatamente. As alterações são guardadas automaticamente.")
+			graphics_note("F8 seleciona Muito baixo. As alterações ficam guardadas e são aplicadas ao continuar.")
 			body.add_child(action_button("REPOR GRÁFICOS · MÉDIO", GraphicsSettings.reset_settings, 20, 56))
 		"quality":
 			if GraphicsSettings.compatibility:

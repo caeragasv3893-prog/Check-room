@@ -155,9 +155,22 @@ func on_node_added(node: Node) -> void:
 			apply_pending = true
 			apply_all.call_deferred()
 
+func get_game_viewport() -> Viewport:
+	return GamePresentation.game_viewport if GamePresentation.uses_separate_rendering else get_viewport()
+
 func apply_all() -> void:
+	if GamePresentation.menu_active:
+		# Keep preferences live, but defer expensive render-target/shader changes until Continue.
+		apply_pending = true
+		Engine.max_fps = GamePresentation.MENU_FPS
+		if fps_label:
+			fps_label.visible = bool(settings.show_fps)
+		return
 	apply_pending = false
-	var viewport := get_viewport()
+	var viewport := get_game_viewport()
+	if not is_instance_valid(viewport):
+		apply_pending = true
+		return
 	var scale := float(settings.scale)
 	var reconstruction := int(settings.upscale) if (forward_plus or int(settings.upscale) != 2) and not compatibility and scale <= 1.0 else 0
 	# Reset the old reconstruction before crossing native resolution, then set the new one last.
@@ -231,7 +244,7 @@ func apply_nodes(node: Node) -> void:
 	elif node is ReflectionProbe:
 		node.visible = bool(settings.reflections)
 		node.enable_shadows = int(settings.shadows) > 0
-		node.mesh_lod_threshold = get_viewport().mesh_lod_threshold
+		node.mesh_lod_threshold = get_game_viewport().mesh_lod_threshold
 	elif node is CPUParticles3D and node.name == &"Poeira":
 		var count: int = [1, 30, 60, 90][int(settings.particles)]
 		node.visible = int(settings.particles) > 0

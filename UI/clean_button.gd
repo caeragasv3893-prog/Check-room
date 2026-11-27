@@ -8,6 +8,7 @@ var hovered := false
 var keyboard_mode := false
 var marked := false
 var motion: Tween
+var target_active := false
 var text_idle: Label
 var text_selected: Label
 var reveal: Control
@@ -75,6 +76,8 @@ func layout_text() -> void:
 	text_idle.modulate.a = 1.0 if marked else 0.76
 
 func set_keyboard_mode(value: bool) -> void:
+	if keyboard_mode == value:
+		return
 	keyboard_mode = value
 	update_active()
 
@@ -86,6 +89,9 @@ func update_active() -> void:
 	if not is_instance_valid(reveal):
 		return
 	var active := hovered or (keyboard_mode and has_focus())
+	if target_active == active:
+		return
+	target_active = active
 	if motion:
 		motion.kill()
 	motion = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)

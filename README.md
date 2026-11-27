@@ -16,7 +16,7 @@ O Godot importa os assets automaticamente. A pasta `.godot/` é gerada no teu co
 
 **ESC → DEFINIÇÕES → GRÁFICOS**. O perfil inicial é **Médio**.
 
-Cinco perfis, resolução 3D, reconstrução, anti-aliasing, filtragem, materiais, sombras, reflexos, SSAO/SSIL, feixes, poeira, lente, lanterna e luminosidade. As alterações são imediatas e ficam guardadas por computador.
+Cinco perfis, resolução 3D, reconstrução, anti-aliasing, filtragem, materiais, sombras, reflexos, SSAO/SSIL, feixes, poeira, lente, lanterna e luminosidade. As opções ficam guardadas por computador. Durante a pausa, os gráficos são aplicados ao continuar para manter o menu fluido.
 
 **F8** aplica Muito baixo se o jogo estiver demasiado lento. Para problemas de arranque com Direct3D/Vulkan no Windows, arrasta o executável do Godot para `Iniciar-Leve.bat`: usa OpenGL/Compatibility e Muito baixo.
 
@@ -42,3 +42,17 @@ godot --headless --path . --script res://Tools/preparar_geometria.gd
 Não se alteraram o movimento, salto, suavidade, bob, crosshair, controlos ou desenho do menu nesta revisão. Os assets e créditos anteriores continuam no projeto. Não foi integrado multiplayer.
 
 Mais detalhes: `Graphics/LEIA-ME.txt` e `LEIA-ME-Projeto.txt`.
+
+## Fluidez da interface
+
+O menu usa a resolução nativa, sem o custo de renderização 3D do perfil Ultra.
+Durante a pausa conserva-se a última imagem do jogo na gráfica; a cena não volta a ser desenhada enquanto navegas.
+O menu tem um limite independente de 120 FPS, respeitando o VSync/monitor. O limite escolhido para o jogo volta ao continuar.
+Trocar perfis ou arrastar opções gráficas na pausa guarda as preferências e aplica as alterações ao continuar.
+O hover só inicia uma animação quando o estado muda, em vez de a reiniciar a cada movimento do rato.
+
+## Inércia da lanterna
+
+O feixe acompanha o olhar com recuperação suave (constante de 0,10 s), limitada a 14° de desvio para não ficar para trás em viragens rápidas.
+O halo acompanha a mesma direção. O rato, a câmara e o movimento mantêm a resposta anterior.
+Os valores `atraso_lanterna` e `limite_atraso_lanterna` estão no Inspector do Player, no grupo Lanterna.
