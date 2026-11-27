@@ -10,7 +10,7 @@ var hover_amount := 0.0
 var hover_motion: Tween
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(144,116)
+	custom_minimum_size = Vector2(84,78)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if occupied else Control.CURSOR_ARROW
 	focus_mode = Control.FOCUS_ALL if occupied else Control.FOCUS_NONE
 	for state in ["normal","hover","pressed","focus","hover_pressed","disabled"]:
@@ -31,7 +31,7 @@ func _ready() -> void:
 	var caption := Label.new()
 	caption.text = item_name if occupied else "EMPTY"
 	caption.add_theme_font_override("font",UIGlobal.FONTE)
-	caption.add_theme_font_size_override("font_size",17 if occupied else 14)
+	caption.add_theme_font_size_override("font_size",13 if occupied else 12)
 	caption.add_theme_color_override("font_color",Color("f5f4ef") if occupied else Color("c4c4be"))
 	caption.add_theme_color_override("font_outline_color",Color(0,0,0,0.92))
 	caption.add_theme_constant_override("outline_size",3)
@@ -39,14 +39,15 @@ func _ready() -> void:
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caption.max_lines_visible = 2
+	caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(caption)
 	if occupied:
 		caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		caption.offset_left = 10
-		caption.offset_right = -10
-		caption.offset_top = -44
-		caption.offset_bottom = -6
+		caption.offset_left = 4
+		caption.offset_right = -4
+		caption.offset_top = -34
+		caption.offset_bottom = -3
 	else:
 		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	accessibility_name = caption.text
@@ -76,7 +77,8 @@ func _draw() -> void:
 		draw_rect(Rect2(rect.position,Vector2(reveal_width,rect.size.y)),Color(0.09,0.09,0.085,0.88))
 	if selected:
 		draw_line(Vector2(rect.position.x,rect.end.y),rect.end,Color("f5f4ef"),2.0)
-	var center := Vector2(size.x/2,42)
+	draw_set_transform(Vector2(size.x/2,23),0.0,Vector2(0.63,0.63))
+	var center := Vector2.ZERO
 	var ink := Color("eee9dc")
 	if icon_kind == 0:
 		draw_rect(Rect2(center-Vector2(28,18),Vector2(56,36)),Color(0,0,0,0.45),false,4)
@@ -89,3 +91,4 @@ func _draw() -> void:
 		for i in 5: draw_line(center+Vector2(-10,-14+i*7),center+Vector2(10,-14+i*7),ink,1.5)
 	else:
 		draw_circle(center,20,ink,false,1.5)
+	draw_set_transform(Vector2.ZERO)
