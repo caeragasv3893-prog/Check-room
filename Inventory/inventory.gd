@@ -1,6 +1,9 @@
 extends CanvasLayer
 
-const CAPACITY := 6
+const CAPACITY := 16
+const MAX_COLUMNS := 4
+const GRID_GAP := 8
+const SLOT_MIN_WIDTH := 84.0
 const SLOT := preload("res://Inventory/slot.gd")
 var items: Array[StaticBody3D] = []
 var active := false
@@ -72,7 +75,7 @@ func _input(event: InputEvent) -> void:
 		if not opening and not closing and not items.is_empty():
 			if event.physical_keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]:
 				var step := -1 if event.physical_keycode in [KEY_UP,KEY_LEFT] else 1
-				if event.physical_keycode in [KEY_UP,KEY_DOWN]:step*=2
+				if event.physical_keycode in [KEY_UP,KEY_DOWN]:step*=grid.columns
 				select_item(0 if selected<0 else posmod(selected+step,items.size()))
 				grid.get_child(selected).grab_focus()
 				get_viewport().set_input_as_handled()
@@ -133,17 +136,18 @@ func build_ui() -> void:
 	var scroll := ScrollContainer.new()
 	panel.add_child(scroll)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.offset_left=24;scroll.offset_right=-24;scroll.offset_top=120;scroll.offset_bottom=-258
+	scroll.offset_left=24;scroll.offset_right=-24;scroll.offset_top=112;scroll.offset_bottom=-246
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	scroll.follow_focus=true
 	body=VBoxContainer.new()
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation",0)
 	scroll.add_child(body)
 	grid=GridContainer.new()
-	grid.columns=2
-	grid.add_theme_constant_override("v_separation",12)
-	grid.add_theme_constant_override("h_separation",12)
+	grid.columns=MAX_COLUMNS
+	grid.add_theme_constant_override("v_separation",GRID_GAP)
+	grid.add_theme_constant_override("h_separation",GRID_GAP)
 	body.add_child(grid)
 	empty_hint=label("Os objetos que guardares aparecem aqui.",16)
 	empty_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -266,6 +270,8 @@ func layout_panel() -> void:
 	var size := get_viewport().get_visible_rect().size
 	panel_width=minf(460,size.x)
 	panel.size=Vector2(panel_width,size.y)
+	if is_instance_valid(grid):
+		grid.columns=clampi(int((panel_width-48.0+GRID_GAP)/(SLOT_MIN_WIDTH+GRID_GAP)),1,MAX_COLUMNS)
 	if motion and motion.is_running():motion.kill();overlay.modulate.a=1
 	panel.position=Vector2(size.x-panel_width,0)
 	if closing:close_immediate()
