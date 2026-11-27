@@ -8,7 +8,6 @@ uniform float repeticao : hint_range(0.05, 20.0) = 1.0;
 uniform float intensidade_normal : hint_range(0.0, 2.0) = 1.0;
 uniform sampler2D mapa_cor_base : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D mapa_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D mapa_rugosidade : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D mapa_mascara : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform int qualidade : hint_range(0, 2) = 1;
 varying vec3 mundo;
@@ -31,7 +30,8 @@ void fragment() {
     }
     vec2 uv = vec2(horizontal_distance * repeticao / 3.0, vertical);
     vec3 base = texture(mapa_cor_base, uv).rgb;
-    vec3 mask = texture(mapa_mascara, uv).rgb;
+    // RGB: material masks. Alpha: linear roughness at the same UV and mip.
+    vec4 mask = texture(mapa_mascara, uv);
     vec3 color = base;
     color += mask.r * base * (cor_azulejos.rgb / original(vec3(0.52549020, 0.64705882, 0.60784314)) - 1.0);
     color += mask.g * base * (cor_tinta.rgb / original(vec3(0.85882353, 0.83137255, 0.75294118)) - 1.0);
@@ -41,8 +41,7 @@ void fragment() {
         NORMAL_MAP = texture(mapa_normal, uv).rgb;
         NORMAL_MAP_DEPTH = intensidade_normal;
     }
-    float rough = 0.65;
-    if (qualidade > 0) { rough = texture(mapa_rugosidade, uv).r; }
+    float rough = qualidade > 0 ? mask.a : 0.65;
     ROUGHNESS = mix(clamp(rough * 0.45 + 0.49, 0.65, 0.94), clamp(rough * 0.62 + 0.13, 0.25, 0.64), mask.r);
     METALLIC = 0.0;
     SPECULAR = mix(0.27, 0.42, mask.r);

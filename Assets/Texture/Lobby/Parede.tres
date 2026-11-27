@@ -2,11 +2,9 @@
 [ext_resource type="Shader" path="Parede.gdshader" id="s"]
 [ext_resource type="Texture2D" path="Texturas/Parede_Cor.png" id="cor_base"]
 [ext_resource type="Texture2D" path="Texturas/Parede_Normal.png" id="normal"]
-[ext_resource type="Texture2D" path="Texturas/Parede_Rugosidade.png" id="rugosidade"]
 [ext_resource type="Texture2D" path="Texturas/Parede_Mascara.png" id="mascara"]
 [resource]
 shader = ExtResource("s")
 shader_parameter/mapa_cor_base = ExtResource("cor_base")
 shader_parameter/mapa_normal = ExtResource("normal")
-shader_parameter/mapa_rugosidade = ExtResource("rugosidade")
 shader_parameter/mapa_mascara = ExtResource("mascara")
