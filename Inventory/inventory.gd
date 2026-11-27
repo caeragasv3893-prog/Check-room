@@ -18,7 +18,9 @@ var item_title: Label
 var description: Label
 var examine_button: Button
 var motion: Tween
-var panel_width := 430.0
+var panel_width := 460.0
+var empty_hint: Label
+var detail_motion: Tween
 
 func _ready() -> void:
 	layer = 110
@@ -65,6 +67,16 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:return
 	var toggle: bool = event.physical_keycode == KEY_BACKSLASH or event.keycode == KEY_BACKSLASH or event.unicode == 92
 	if active:
+		if not opening and not closing and not items.is_empty():
+			if event.physical_keycode in [KEY_UP,KEY_DOWN]:
+				select_item(posmod(selected + (-1 if event.physical_keycode==KEY_UP else 1),items.size()))
+				grid.get_child(selected).grab_focus()
+				get_viewport().set_input_as_handled()
+				return
+			if event.physical_keycode == KEY_ENTER and (get_viewport().gui_get_focus_owner()==null or get_viewport().gui_get_focus_owner().get_script()==SLOT):
+				get_viewport().set_input_as_handled()
+				examine_selected()
+				return
 		if toggle or event.physical_keycode == KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 			close()
@@ -122,50 +134,64 @@ func build_ui() -> void:
 	style.border_width_left=1
 	panel.add_theme_stylebox_override("panel",style)
 	overlay.add_child(panel)
-	var header := label("INVENTÁRIO",32,true)
+	var header := label("INVENTÁRIO",30,true)
 	panel.add_child(header)
-	header.position=Vector2(30,28)
-	count_label = label("",14)
+	header.position=Vector2(32,32)
+	count_label = label("",13)
 	panel.add_child(count_label)
-	count_label.position=Vector2(32,77)
-	var close_button := button("FECHAR   \\",close,16)
+	count_label.position=Vector2(34,80)
+	count_label.modulate.a=0.55
+	var close_button := button("FECHAR  \\",close,14)
 	panel.add_child(close_button)
-	close_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	close_button.offset_left=16;close_button.offset_right=-16;close_button.offset_top=-64;close_button.offset_bottom=-16
+	close_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	close_button.offset_left=-138;close_button.offset_right=-16;close_button.offset_top=28;close_button.offset_bottom=72
 	var scroll := ScrollContainer.new()
 	panel.add_child(scroll)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.offset_left=30;scroll.offset_right=-30;scroll.offset_top=112;scroll.offset_bottom=-84
+	scroll.offset_left=24;scroll.offset_right=-24;scroll.offset_top=120;scroll.offset_bottom=-258
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=true
 	body=VBoxContainer.new()
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation",18)
+	body.add_theme_constant_override("separation",0)
 	scroll.add_child(body)
 	grid=GridContainer.new()
-	grid.columns=2
-	grid.add_theme_constant_override("h_separation",10)
-	grid.add_theme_constant_override("v_separation",10)
+	grid.columns=1
+	grid.add_theme_constant_override("v_separation",4)
 	body.add_child(grid)
+	empty_hint=label("Os objetos que guardares aparecem aqui.",16)
+	empty_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	empty_hint.modulate.a=0.6
+	body.add_child(empty_hint)
+	var details := VBoxContainer.new()
+	panel.add_child(details)
+	details.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	details.offset_left=32;details.offset_right=-32;details.offset_top=-232;details.offset_bottom=-28
+	details.add_theme_constant_override("separation",12)
 	var separator := HSeparator.new()
-	separator.modulate.a=0.25
-	body.add_child(separator)
-	item_title=label("",23,true)
+	separator.modulate.a=0.2
+	details.add_child(separator)
+	item_title=label("",25,true)
 	item_title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	body.add_child(item_title)
+	item_title.max_lines_visible=2
+	details.add_child(item_title)
 	description=label("",16)
 	description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	description.max_lines_visible=3
+	description.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	description.modulate.a=0.7
-	body.add_child(description)
-	examine_button=button("EXAMINAR",examine_selected,21)
-	body.add_child(examine_button)
+	details.add_child(description)
+	examine_button=button("EXAMINAR    ↵",examine_selected,22)
+	details.add_child(examine_button)
 	refresh()
 
 func refresh() -> void:
 	if not active or not is_instance_valid(grid):return
 	for child in grid.get_children():grid.remove_child(child);child.queue_free()
-	count_label.text = "%d / %d OBJETOS" % [items.size(),CAPACITY]
+	count_label.text = "%d / %d     OBJETOS GUARDADOS" % [items.size(),CAPACITY]
+	empty_hint.visible=items.is_empty()
 	if selected<0 and not items.is_empty():selected=0
-	for index in CAPACITY:
+	for index in items.size():
 		var slot := SLOT.new()
 		slot.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		if index<items.size():
@@ -174,6 +200,8 @@ func refresh() -> void:
 			slot.icon_kind=items[index].icone_inventario
 			slot.selected=index==selected
 			slot.pressed.connect(select_item.bind(index))
+			slot.focus_entered.connect(select_item.bind(index))
+			slot.activated.connect(examine_selected)
 		grid.add_child(slot)
 	if selected>=0 and selected<items.size():
 		item_title.text=items[selected].nome
@@ -185,6 +213,7 @@ func refresh() -> void:
 		examine_button.hide()
 
 func select_item(index: int) -> void:
+	if not active or opening or closing or index<0 or index>=items.size() or selected==index:return
 	selected=index
 	UIGlobal.play_ui_click()
 	# Keep focus on the clicked slot while updating selection and details.
@@ -194,6 +223,10 @@ func select_item(index: int) -> void:
 	item_title.text=items[selected].nome
 	description.text=items[selected].descricao
 	examine_button.show()
+	if detail_motion:detail_motion.kill()
+	item_title.modulate.a=0.5
+	detail_motion=create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	detail_motion.tween_property(item_title,"modulate:a",1.0,0.12)
 
 func examine_selected() -> void:
 	if closing or selected<0 or selected>=items.size():return
@@ -226,6 +259,7 @@ func close() -> void:
 func close_immediate() -> void:
 	open_generation += 1
 	if motion:motion.kill()
+	if detail_motion:detail_motion.kill()
 	if is_instance_valid(overlay):remove_child(overlay);overlay.queue_free()
 	active=false;closing=false;opening=false
 	GamePresentation.resume_rendering()
@@ -235,7 +269,7 @@ func close_immediate() -> void:
 func layout_panel() -> void:
 	if not active or not is_instance_valid(panel):return
 	var size := get_viewport().get_visible_rect().size
-	panel_width=minf(430,size.x)
+	panel_width=minf(460,size.x)
 	panel.size=Vector2(panel_width,size.y)
 	if motion and motion.is_running():motion.kill();overlay.modulate.a=1
 	panel.position=Vector2(size.x-panel_width,0)

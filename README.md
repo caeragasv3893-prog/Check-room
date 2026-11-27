@@ -77,4 +77,4 @@ Para adicionar objetos: usa um `StaticBody3D` com `Interaction/inspectable.gd`, 
 A tecla **\** abre e fecha o painel do lado direito; **Esc** também fecha.
 Ao examinar um objeto, **F / Guardar** recolhe-o para um dos seis espaços. Seleciona o objeto no inventário e escolhe **Examinar** para o voltar a ver à frente do jogador. **E / Esc** regressa ao inventário. Os objetos guardados deixam de aparecer na mesa.
 
-O painel tem animação de entrada/saída, sons, seleção e navegação por Tab/Enter. A jogabilidade fica pausada e o fundo conserva a vista da sala para manter o menu fluido. O inventário mantém-se durante a sessão da cena; ainda não existe gravação em disco.
+O painel semitransparente desliza da direita e mostra só os objetos recolhidos, em linhas grandes. Os detalhes e a ação ficam fixos em baixo. Duplo clique ou Enter examina; as setas selecionam, Tab percorre as ações e Esc/\ fecha. Inclui sons e animações de hover. A jogabilidade fica pausada e o fundo conserva a vista da sala para manter o menu fluido. O inventário mantém-se durante a sessão da cena; ainda não existe gravação em disco.
