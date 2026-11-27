@@ -283,38 +283,16 @@ func label(text: String, size: int, heading: bool=false) -> Label:
 	result.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	return result
 
-# Inventory actions use their own visual states; the pause menu is unchanged.
 func button(text: String, action: Callable, size: int) -> Button:
-	var result := Button.new()
-	result.text = text
-	result.custom_minimum_size = Vector2(0,48)
-	result.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	result.add_theme_font_override("font",UIGlobal.FONTE)
-	result.add_theme_font_size_override("font_size",size)
-	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
-		result.add_theme_color_override(state,Color("f5f4ef"))
-	result.add_theme_color_override("font_outline_color",Color(0,0,0,0.95))
-	result.add_theme_constant_override("outline_size",3)
-	result.add_theme_stylebox_override("normal",action_style(0.0,0.34))
-	result.add_theme_stylebox_override("hover",action_style(0.065,0.68))
-	result.add_theme_stylebox_override("pressed",action_style(0.12,0.88))
-	result.add_theme_stylebox_override("hover_pressed",action_style(0.12,0.88))
-	var focus := action_style(0.0,0.9)
-	focus.draw_center = false
-	result.add_theme_stylebox_override("focus",focus)
-	result.mouse_entered.connect(UIGlobal.play_ui_hover)
-	result.pressed.connect(UIGlobal.play_ui_click)
+	var result := preload("res://UI/clean_button.gd").new() as Button
+	result.set("menu_font",UIGlobal.FONTE)
+	result.set("font_size",size)
+	result.text=text
+	result.custom_minimum_size=Vector2(0,48)
+	result.ready.connect(func():
+		for text_node in result.find_children("*","Label",true,false):
+			text_node.add_theme_color_override("font_shadow_color",Color(0,0,0,0.8))
+			text_node.add_theme_constant_override("shadow_outline_size",3)
+	)
 	result.pressed.connect(action)
 	return result
-
-func action_style(fill_alpha: float, border_alpha: float) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(1,1,1,fill_alpha)
-	style.border_color = Color(0.95,0.95,0.92,border_alpha)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.shadow_color = Color(0,0,0,0.35)
-	style.shadow_size = 2
-	return style
