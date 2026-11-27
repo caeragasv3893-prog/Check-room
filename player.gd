@@ -183,7 +183,7 @@ func _ready() -> void:
 	$CollisionShape3D.shape = forma_de_pe.duplicate()
 	lanterna = SpotLight3D.new()
 	lanterna.name = "Lanterna"
-	lanterna.position = Vector3(0.16, -0.12, -0.1)
+	lanterna.position = Vector3(0.0, 0.0, -0.1)
 	lanterna.light_color = Color(1.0, 0.98, 0.94)
 	lanterna.light_energy = 0.0
 	lanterna.spot_range = 13.0

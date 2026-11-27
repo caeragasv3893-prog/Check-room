@@ -54,7 +54,7 @@ O hover só inicia uma animação quando o estado muda, em vez de a reiniciar a 
 ## Inércia da lanterna
 
 O feixe acompanha o olhar com recuperação suave (constante de 0,10 s), limitada a 14° de desvio para não ficar para trás em viragens rápidas.
-O halo acompanha a mesma direção. O rato, a câmara e o movimento mantêm a resposta anterior.
+O feixe fica centrado na crosshair em repouso, sem desvio lateral ou vertical. O halo acompanha a mesma direção. O rato, a câmara e o movimento mantêm a resposta anterior.
 Os valores `atraso_lanterna` e `limite_atraso_lanterna` estão no Inspector do Player, no grupo Lanterna.
 
 ## Correção da regressão de renderização
