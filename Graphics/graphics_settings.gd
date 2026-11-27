@@ -44,6 +44,7 @@ var fps_time := 0.0
 var forward_plus := false
 var compatibility := false
 var applied_ssao := -1
+var applied_supersampling := false
 var applied_ssil := -1
 var applied_shadow_filter := -1
 var material_resources: Array[ShaderMaterial] = []
@@ -203,12 +204,14 @@ func apply_all() -> void:
 		applied_shadow_filter = int(settings.shadows)
 		RenderingServer.positional_soft_shadow_filter_set_quality([0, 2, 3, 4][applied_shadow_filter])
 	if forward_plus:
-		if applied_ssao != int(settings.ssao):
+		var supersampling := scale > 1.0
+		if applied_ssao != int(settings.ssao) or supersampling != applied_supersampling:
 			applied_ssao = int(settings.ssao)
-			RenderingServer.environment_set_ssao_quality(maxi(0, applied_ssao - 1), applied_ssao < 3, 0.5, 2, 50.0, 300.0)
-		if applied_ssil != int(settings.ssil):
+			RenderingServer.environment_set_ssao_quality(maxi(0, applied_ssao - 1), supersampling or applied_ssao < 3, 0.5, 2, 50.0, 300.0)
+		if applied_ssil != int(settings.ssil) or supersampling != applied_supersampling:
 			applied_ssil = int(settings.ssil)
-			RenderingServer.environment_set_ssil_quality(maxi(0, applied_ssil - 1), applied_ssil < 3, 0.5, 2, 50.0, 300.0)
+			RenderingServer.environment_set_ssil_quality(maxi(0, applied_ssil - 1), supersampling or applied_ssil < 3, 0.5, 2, 50.0, 300.0)
+		applied_supersampling = supersampling
 	Engine.max_fps = int(settings.fps_limit)
 	for material in material_resources:
 		material.set_shader_parameter("qualidade", int(settings.materials))

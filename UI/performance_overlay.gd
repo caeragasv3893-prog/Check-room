@@ -43,8 +43,9 @@ func _process(delta: float) -> void:
 	var profile:=int(GraphicsSettings.settings.profile)
 	var quality: String=GraphicsSettings.PROFILE_NAMES[profile] if profile>=0 else "Personalizado"
 	var resolution:=viewport.get_texture().get_size()
+	var limit_text := str(Engine.max_fps) if Engine.max_fps > 0 else "livre"
 	var avg_ms:=1000.0*total_time/maxi(frames,1)
-	counter.text="PERFORMANCE · %d×%d · %s\n%.0f FPS · %.2f ms/frame\nProcessos %.2f ms · Física %.2f ms\nRender CPU %.2f ms · GPU %s\nDesenhos %d · Triângulos %d\nF9 fechar" % [resolution.x,resolution.y,quality,1000.0/maxf(avg_ms,0.001),avg_ms,Performance.get_monitor(Performance.TIME_PROCESS)*1000,Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000,cpu,"%.2f ms" % gpu if gpu>0 else "n/d",RenderingServer.viewport_get_render_info(rid,RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),RenderingServer.viewport_get_render_info(rid,RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)]
+	counter.text="PERFORMANCE · %d×%d · %s · %.0f%% 3D\nLimite %s · VSync %s\n%.0f FPS · %.2f ms/frame\nProcessos %.2f ms · Física %.2f ms\nRender CPU %.2f ms · GPU %s\nDesenhos %d · Triângulos %d\nF9 fechar" % [resolution.x,resolution.y,quality,viewport.scaling_3d_scale*100,limit_text,["off","on","adaptativo","mailbox"][DisplayServer.window_get_vsync_mode()],1000.0/maxf(avg_ms,0.001),avg_ms,Performance.get_monitor(Performance.TIME_PROCESS)*1000,Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000,cpu,"%.2f ms" % gpu if gpu>0 else "n/d",RenderingServer.viewport_get_render_info(rid,RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),RenderingServer.viewport_get_render_info(rid,RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)]
 	elapsed=0;frames=0;total_time=0
 
 func _exit_tree() -> void:

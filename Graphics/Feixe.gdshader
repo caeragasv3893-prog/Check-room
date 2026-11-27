@@ -6,12 +6,16 @@ uniform float density : hint_range(0.0, 1.0) = 0.14;
 uniform int samples : hint_range(8, 24) = 12;
 varying vec3 local_exit;
 varying vec3 local_eye;
+varying float exit_view_z;
 void vertex() {
     local_exit = VERTEX;
+    exit_view_z = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z;
     local_eye = (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 }
 void fragment() {
-    vec3 ray = normalize(local_exit - local_eye);
+    vec3 to_exit = local_exit - local_eye;
+    float exit_distance = length(to_exit);
+    vec3 ray = to_exit / max(exit_distance, 1e-6);
     vec3 inv_ray = sign(ray + vec3(1e-8)) / max(abs(ray), vec3(1e-6));
     vec3 bound = vec3(1.17, 1.90723, 1.17);
     vec3 a = (-bound - local_eye) * inv_ray;
@@ -22,11 +26,10 @@ void fragment() {
     float end_box = min(far_face.x, min(far_face.y, far_face.z));
     float raw = texture(scene_depth, SCREEN_UV).r;
     float z = mix(CLIP_SPACE_FAR, 1.0, raw);
-    vec4 surface_view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0);
-    surface_view.xyz /= surface_view.w;
-    vec4 surface_world = INV_VIEW_MATRIX * vec4(surface_view.xyz, 1.0);
-    vec3 surface_local = (inverse(MODEL_MATRIX) * surface_world).xyz;
-    float surface_distance = dot(surface_local - local_eye, ray);
+    // Perspective camera: local ray distance and view-space depth have the same ratio.
+    float view_z = (INV_PROJECTION_MATRIX[2].z * z + INV_PROJECTION_MATRIX[3].z)
+                 / (INV_PROJECTION_MATRIX[2].w * z + INV_PROJECTION_MATRIX[3].w);
+    float surface_distance = exit_distance * (view_z / min(exit_view_z, -1e-6));
     float end = min(end_box, surface_distance - 0.015);
     if (end <= start) { discard; }
     float step_size = max(0.0, end - start) / float(samples);
