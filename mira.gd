@@ -33,7 +33,7 @@ func _process(delta: float) -> void:
 	var interativo := is_instance_valid(alvo) and alvo.has_method("interagir")
 	var destino := 1.0 if interativo else 0.0
 	if interativo:
-		acao = "Fechar" if alvo.get("aberta") else "Abrir"
+		acao = str(alvo.call("texto_interacao")) if alvo.has_method("texto_interacao") else ("Fechar" if alvo.get("aberta") else "Abrir")
 	var velocidade := duracao if interativo else duracao * 0.85
 	progresso = move_toward(progresso, destino, delta / velocidade)
 	var destino_pressao := 1.0 if interativo and Input.is_physical_key_pressed(KEY_E) else 0.0

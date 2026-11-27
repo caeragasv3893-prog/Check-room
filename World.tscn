@@ -9,6 +9,8 @@
 
 [ext_resource type="Environment" path="res://Graphics/Ambiente.tres" id="VisualEnvironment"]
 
+[ext_resource type="PackedScene" path="res://Interaction/objetos_examinaveis.tscn" id="InspectProps"]
+
 [node name="Node3D" type="Node3D" unique_id=690674761]
 
 [node name="Player" parent="." unique_id=750606056 instance=ExtResource("1_2dftf")]
@@ -65,3 +67,6 @@ intensity = 1.0
 blend_distance = 0.3
 cull_mask = 1
 enable_shadows = true
+
+[node name="ObjetosExaminaveis" parent="." instance=ExtResource("InspectProps")]
+position = Vector3(-3.9,0.117,1.0)

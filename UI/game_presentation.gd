@@ -35,13 +35,13 @@ func attach_scene(next_scene: Node) -> void:
 	scene = next_scene
 	scene.tree_exiting.connect(on_scene_exiting, CONNECT_ONE_SHOT)
 
-func pause_rendering() -> void:
+func pause_rendering(capture_background: bool = true) -> void:
 	if menu_active:
 		return
 	var native := get_viewport()
 	previous_disable_3d = native.disable_3d
 	# One readback on opening; no extra viewport, full-screen copy or input proxy during play.
-	if DisplayServer.get_name() != "headless":
+	if capture_background and DisplayServer.get_name() != "headless":
 		var image := native.get_texture().get_image()
 		if image and not image.is_empty():
 			background.texture = ImageTexture.create_from_image(image)

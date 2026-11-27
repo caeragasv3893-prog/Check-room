@@ -62,3 +62,12 @@ Os valores `atraso_lanterna` e `limite_atraso_lanterna` estão no Inspector do P
 Foi removido o SubViewport introduzido na revisão anterior: não há render target adicional de apresentação, cópia contínua de toda a imagem ou input encaminhado durante a jogabilidade. Os perfis conservam a qualidade e a resolução anteriores.
 
 Foi reproduzida e corrigida a falha da lanterna em Baixo: o projetor estava ativo sem os dados de sombras de que necessita. O feixe com anéis usa agora um pequeno canal de profundidade sem casters quando as sombras reais estão desligadas. Foram verificados parede e chão nos cinco perfis.
+
+## Objetos examináveis
+
+Há um cartão de acesso e um registo de manutenção na mesa perto do início do lobby.
+Aponta para um deles e carrega **E**. Arrasta com o botão esquerdo para rodar, usa a roda para aproximar/afastar e **R** para repor a vista. **E**, **Esc** ou **Devolver** fecham o exame e repõem o objeto exatamente no sítio original.
+
+Durante o exame, a jogabilidade fica pausada. Só o objeto é desenhado numa pequena vista independente, com iluminação própria; o cenário 3D fica suspenso. A interface mantém a resolução nativa em todos os perfis gráficos.
+
+Para adicionar objetos: usa um `StaticBody3D` com `Interaction/inspectable.gd`, uma colisão e um filho `Visual` com as malhas. Preenche `nome` e `descricao` no Inspector. O sistema reutiliza as malhas e os materiais e inclui as marcações `Label3D` do objeto.

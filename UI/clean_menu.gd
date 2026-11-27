@@ -69,6 +69,8 @@ func _ready() -> void:
 	GraphicsSettings.changed.connect(refresh_graphics_controls)
 
 func _input(event: InputEvent) -> void:
+	if ObjectInspection.active:
+		return
 	if quitting:
 		return
 	if menu_aberto:
@@ -106,7 +108,7 @@ func set_navigation_mode(keyboard: bool, force: bool = false) -> void:
 		button.call("set_keyboard_mode", keyboard)
 
 func _ao_perder_foco() -> void:
-	if not quitting and not menu_aberto:
+	if not quitting and not menu_aberto and not ObjectInspection.active:
 		show_page("pause")
 
 func definir_pausa(abrir: bool) -> void:
