@@ -33,10 +33,10 @@ func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var caption := Label.new()
-	caption.text = item_name if occupied else "EMPTY"
+	caption.text = item_name if occupied else "Empty"
 	caption.add_theme_font_override("font",UIGlobal.ui_font)
-	caption.add_theme_font_size_override("font_size",16 if occupied else 13)
-	caption.add_theme_color_override("font_color",Color("f5f4ef") if occupied else Color("b9bbb9"))
+	caption.add_theme_font_size_override("font_size",16 if occupied else 14)
+	caption.add_theme_color_override("font_color",Color("f5f4ef") if occupied else Color("d0d0cb"))
 	caption.add_theme_color_override("font_outline_color",Color(0,0,0,0.92))
 	caption.add_theme_constant_override("outline_size",3)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -70,15 +70,12 @@ func _draw() -> void:
 	var rect := Rect2(Vector2(2,2),size-Vector2(4,4))
 	if not rect.has_area(): return
 	if not occupied:
-		# Empty slots are static, with restrained corner marks rather than a heavy box.
-		var corners := [rect.position, Vector2(rect.end.x,rect.position.y), Vector2(rect.position.x,rect.end.y),rect.end]
-		var directions := [Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]
-		for i in 4:
-			var p: Vector2 = corners[i]
-			var d: Vector2 = directions[i]
-			for offset in [Vector2(d.x*11,0),Vector2(0,d.y*11)]:
-				draw_line(p,p+offset,Color(0,0,0,0.65),3.0,true)
-				draw_line(p,p+offset,Color(1,1,1,0.38),1.0,true)
+		frame.bg_color = Color.TRANSPARENT
+		frame.border_color = Color(1,1,1,0.20)
+		frame.set_border_width_all(1)
+		frame.shadow_color = Color(0,0,0,0.3)
+		frame.shadow_size = 2
+		draw_style_box(frame,rect)
 		return
 
 	frame.bg_color = Color(1,1,1,0.09 if selected else hover_amount*0.045)
